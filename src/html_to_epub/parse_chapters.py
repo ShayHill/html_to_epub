@@ -10,7 +10,6 @@ winget install 9PFSPMJKKQHT
 """
 
 import re
-import uuid
 from collections.abc import Iterator
 from pathlib import Path
 

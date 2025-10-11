@@ -35,7 +35,7 @@ def _write_elem(elem: EtreeElement, path: Path) -> None:
     _ = path.write_bytes(as_str)
 
 
-def get_timestamp():
+def get_timestamp() -> str:
     """Get the current date in ISO 8601 format in UTC timezone."""
     now = datetime.now(timezone.utc)
     return now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -49,16 +49,11 @@ def seeded_uuid_generator(seed: float) -> Iterator[str]:
         yield str(rand_uuid)
 
 
-class EpubItem:
-    """An item in the epub manifest."""
-
-    def __init__(self, **attrib: str) -> None:
-        for key, val in attrib.items():
-            setattr(self, key, val)
-
-
 class EpubBook:
+    """An in-memory representation of an epub book."""
+
     def __init__(self, seed: int, path: Path) -> None:
+        """Itialize an EpubBook object."""
         self.metadata: dict[
             str | None, dict[str, list[tuple[str, dict[str, str] | None]]]
         ] = {}
@@ -78,13 +73,13 @@ class EpubBook:
     def add_item(
         self,
         href: str,
-        id: str,
+        id_: str,
         media_type: str,
         content: bytes | EtreeElement | Path,
         **attrib: str,
     ) -> None:
-        # item = EpubItem(href=href, id=id, **{"media-type": media_type}, **attrib)
-        item = {"href": href, "id": id, "media-type": media_type, **attrib}
+        """Add an item to the manifest and write the content to disk."""
+        item = {"href": href, "id": id_, "media-type": media_type, **attrib}
         self.manifest.append(item)
         path = self.path / "OEBPS" / item["href"]
         match content:
@@ -112,10 +107,10 @@ class EpubBook:
     def add_chapter(self, content: EtreeElement) -> None:
         """Add a chapter to this book."""
         num = self.count_chapters() + 1
-        id = f"chapter{num:02d}"
-        href = f"{id}.xhtml"
+        id_ = f"chapter{num:02d}"
+        href = f"{id_}.xhtml"
         self.toc.append(href)
-        self.add_item(href, id, "application/xhtml+xml", content)
+        self.add_item(href, id_, "application/xhtml+xml", content)
 
     def add_image(self, content: Path) -> None:
         """Add an image to this book."""
@@ -123,7 +118,7 @@ class EpubBook:
             msg = f"The image file does not exist: '{content}'"
             raise FileNotFoundError(msg)
         # gc<item id="img1" href="images/image1.svg" media-type="image/svg+xml"/>
-        id = content.stem
+        id_ = content.stem
         href = f"images/{content.name}"
         media_type = {
             ".jpg": "image/jpeg",
@@ -135,7 +130,7 @@ class EpubBook:
         if media_type is None:
             msg = f"Unsupported image type: '{content.suffix}'"
             raise NotImplementedError(msg)
-        self.add_item(href, id, media_type, content)
+        self.add_item(href, id_, media_type, content)
 
     def _lookup_metadata(
         self, namespace: str | None, name: str
@@ -246,7 +241,10 @@ class EpubBook:
 
 
 class EpubWriter:
+    """Write an EpubBook object to disk."""
+
     def __init__(self, book: EpubBook) -> None:
+        """Write an epub file from an EpubBook object."""
         self.book = book
 
     def _write_mimetype(self) -> None:
