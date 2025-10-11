@@ -9,18 +9,15 @@ winget install 9PFSPMJKKQHT
 :created: 2025-10-11
 """
 
+import re
 import uuid
-import lxml
-import itertools as it
-
-from typing import cast
 from collections.abc import Iterator
-import bs4
-from bs4.element import Tag, PageElement
 from pathlib import Path
+
+import bs4
+from bs4.element import Tag
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
-import re
 
 _CSS_CLASS = re.compile(r"\.(?P<class_name>\w[\w\-]*)\b")
 
@@ -66,7 +63,7 @@ def transfer_attributes(html_elem: Tag, xml_elem: EtreeElement) -> None:
 
 def new_chapter(html_title: Tag) -> tuple[str, EtreeElement]:
     attrib = html_title.attrs
-    chapter_id = f"chap_{attrib['id']}" if 'id' in attrib else str(uuid.uuid4())
+    chapter_id = f"chap_{attrib['id']}" if "id" in attrib else str(uuid.uuid4())
     root = etree.Element("html", nsmap={None: "http://www.w3.org/1999/xhtml"})
 
     head = etree.SubElement(root, "head")
@@ -78,6 +75,7 @@ def new_chapter(html_title: Tag) -> tuple[str, EtreeElement]:
     )
 
     return str(chapter_id), root
+
 
 def _parse_chapters(input_html: Path) -> Iterator[tuple[str, EtreeElement]]:
     """Parse chapters from an html file and create an xhtml file for each chapter.
@@ -92,7 +90,7 @@ def _parse_chapters(input_html: Path) -> Iterator[tuple[str, EtreeElement]]:
         msg = "The input HTML file does not exist: '{input_html}'"
         raise FileNotFoundError(msg)
 
-    with open(input_html, "r", encoding="utf-8") as f:
+    with open(input_html, encoding="utf-8") as f:
         soup = bs4.BeautifulSoup(f, "html.parser")
 
     chapter: EtreeElement | None = None
@@ -105,6 +103,7 @@ def _parse_chapters(input_html: Path) -> Iterator[tuple[str, EtreeElement]]:
             chapter.append(etree.fromstring(str(elem)))
         elif chapter is not None:
             chapter.append(etree.fromstring(str(elem)))
+
 
 def parse_chapters(input_html: Path) -> list[tuple[str, EtreeElement]]:
     """Parse chapters from an html file and create an xhtml file for each chapter.

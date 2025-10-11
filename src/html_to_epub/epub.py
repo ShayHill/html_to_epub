@@ -4,17 +4,17 @@
 :created: 2025-10-10
 """
 
-from lxml import etree
-from html_to_epub.parse_chapters import parse_chapters
-from collections.abc import Iterator
-from pathlib import Path
-import uuid
 import random
-from datetime import datetime
-import pytz
 import shutil
-import dataclasses
+import uuid
+from collections.abc import Iterator
+from datetime import datetime, timezone
+from pathlib import Path
+
+from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
+
+from html_to_epub.parse_chapters import parse_chapters
 
 NSMAP = {
     "XML": "http://www.w3.org/XML/1998/namespace",
@@ -37,8 +37,7 @@ def _write_elem(elem: EtreeElement, path: Path) -> None:
 
 def get_timestamp():
     """Get the current date in ISO 8601 format in UTC timezone."""
-    timezone = pytz.timezone("UTC")
-    now = datetime.now(timezone)
+    now = datetime.now(timezone.utc)
     return now.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -73,7 +72,7 @@ class EpubBook:
         self.set_metadata(
             None, "meta", get_timestamp(), {"property": "dcterms:created"}
         )
-        self.manifest: list[EpubItem] = []
+        self.manifest: list[dict[str, str]] = []
         self.toc: list[str] = []  # list of (title, href)
 
     def add_item(
@@ -84,9 +83,10 @@ class EpubBook:
         content: bytes | EtreeElement | Path,
         **attrib: str,
     ) -> None:
-        item = EpubItem(href=href, id=id, **{"media-type": media_type}, **attrib)
+        # item = EpubItem(href=href, id=id, **{"media-type": media_type}, **attrib)
+        item = {'href':href, 'id':id, 'media-type':media_type, **attrib}
         self.manifest.append(item)
-        path = self.path / "OEBPS" / item.href
+        path = self.path / "OEBPS" / item['href']
         match content:
             case bytes():
                 _ = path.write_bytes(content)
@@ -99,10 +99,10 @@ class EpubBook:
                 msg = f"Unsupported content type: {type(content)}"
                 raise ValueError(msg)
 
-    def iter_chapters(self) -> Iterator[EpubItem]:
+    def iter_chapters(self) -> Iterator[dict[str, str]]:
         """Iterate over the chapters in this book."""
         for item in self.manifest:
-            if item.id.startswith("chapter"):
+            if item['id'].startswith("chapter"):
                 yield item
 
     def count_chapters(self) -> int:
@@ -272,15 +272,15 @@ class EpubWriter:
         """Get the manifest element for package.opf."""
         manifest = etree.Element("manifest")
         for item in self.book.manifest:
-            attrib = item.__dict__
-            _ = etree.SubElement(manifest, "item", attrib=attrib)
+            _ = etree.SubElement(manifest, "item", attrib=item)
         return manifest
 
     def _get_opf_spine(self) -> EtreeElement:
         """Get the spine element for package.opf."""
         spine = etree.Element("spine")
         for chapter in self.book.iter_chapters():
-            _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter.id})
+            _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter['id']})
+
         return spine
 
     def _write_package_opf(self) -> None:
@@ -314,7 +314,7 @@ class EpubWriter:
         _ = etree.SubElement(rootfiles, "rootfile", attrib)
         _write_elem(root, path)
 
-    def _new_nav_xhtml(self) -> EtreeElement:
+    def new_nav_xhtml(self) -> EtreeElement:
         """Write the navigation xhtml file."""
         root = etree.Element(
             "html", nsmap={None: NSMAP["XHTML"], "epub": NSMAP["EPUB"]}
@@ -331,8 +331,8 @@ class EpubWriter:
         ol = etree.SubElement(nav, "ol")
         for chapter in self.book.iter_chapters():
             li = etree.SubElement(ol, "li")
-            a = etree.SubElement(li, "a", attrib={"href": chapter.href})
-            a.text = chapter.id
+            a = etree.SubElement(li, "a", attrib={"href": chapter['href']})
+            a.text = chapter['id']
         return root
 
     def write(self) -> bytes:
@@ -360,7 +360,7 @@ for svg in svgs.glob("*.svg"):
     book.add_image(svg)
 
 writer = EpubWriter(book)
-nav = writer._new_nav_xhtml()
+nav = writer.new_nav_xhtml()
 book.add_item("nav.xhtml", "nav", "application/xhtml+xml", nav, properties="nav")
 
-writer.write()
+_ = writer.write()
