@@ -84,9 +84,9 @@ class EpubBook:
         **attrib: str,
     ) -> None:
         # item = EpubItem(href=href, id=id, **{"media-type": media_type}, **attrib)
-        item = {'href':href, 'id':id, 'media-type':media_type, **attrib}
+        item = {"href": href, "id": id, "media-type": media_type, **attrib}
         self.manifest.append(item)
-        path = self.path / "OEBPS" / item['href']
+        path = self.path / "OEBPS" / item["href"]
         match content:
             case bytes():
                 _ = path.write_bytes(content)
@@ -102,7 +102,7 @@ class EpubBook:
     def iter_chapters(self) -> Iterator[dict[str, str]]:
         """Iterate over the chapters in this book."""
         for item in self.manifest:
-            if item['id'].startswith("chapter"):
+            if item["id"].startswith("chapter"):
                 yield item
 
     def count_chapters(self) -> int:
@@ -279,7 +279,7 @@ class EpubWriter:
         """Get the spine element for package.opf."""
         spine = etree.Element("spine")
         for chapter in self.book.iter_chapters():
-            _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter['id']})
+            _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
 
         return spine
 
@@ -331,11 +331,11 @@ class EpubWriter:
         ol = etree.SubElement(nav, "ol")
         for chapter in self.book.iter_chapters():
             li = etree.SubElement(ol, "li")
-            a = etree.SubElement(li, "a", attrib={"href": chapter['href']})
-            a.text = chapter['id']
+            a = etree.SubElement(li, "a", attrib={"href": chapter["href"]})
+            a.text = chapter["id"]
         return root
 
-    def write(self) -> bytes:
+    def write(self) -> None:
         """Write the epub file."""
         self._write_mimetype()
         self._write_package_opf()
@@ -352,7 +352,7 @@ book.add_author("Shay Hill", uid="creator")
 book.add_author("bob", file_as="Robert", role="helper", uid="coauthor")
 
 html = Path.home() / "GitHub/Python/make_rules/output/generated_html/make_rules.html"
-for _, chapter in parse_chapters(html):
+for chapter in parse_chapters(html):
     book.add_chapter(chapter)
 
 svgs = Path.home() / "GitHub/Python/make_rules/input/markdown/images"
@@ -363,4 +363,4 @@ writer = EpubWriter(book)
 nav = writer.new_nav_xhtml()
 book.add_item("nav.xhtml", "nav", "application/xhtml+xml", nav, properties="nav")
 
-_ = writer.write()
+writer.write()

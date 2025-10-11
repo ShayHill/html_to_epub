@@ -61,23 +61,24 @@ def transfer_attributes(html_elem: Tag, xml_elem: EtreeElement) -> None:
             xml_elem.set(attr, " ".join(value))
 
 
-def new_chapter(html_title: Tag) -> tuple[str, EtreeElement]:
-    attrib = html_title.attrs
-    chapter_id = f"chap_{attrib['id']}" if "id" in attrib else str(uuid.uuid4())
-    root = etree.Element("html", nsmap={None: "http://www.w3.org/1999/xhtml"})
+def new_chapter(html_title: Tag) -> EtreeElement:
+    """Create a new chapter element, inferring id from heading if present.
 
+    :param html_title: A title (h1) tag from the HTML file. Each of these will start
+        a new chapter.
+    :return: A tuple of the chapter ID and the root XHTML element for the chapter.
+    """
+    root = etree.Element("html", nsmap={None: "http://www.w3.org/1999/xhtml"})
     head = etree.SubElement(root, "head")
     title = etree.SubElement(head, "title")
     title.text = html_title.text
-
     _ = etree.SubElement(
         head, "link", rel="stylesheet", href="../styles/main.css", type="text/css"
     )
+    return root
 
-    return str(chapter_id), root
 
-
-def _parse_chapters(input_html: Path) -> Iterator[tuple[str, EtreeElement]]:
+def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
     """Parse chapters from an html file and create an xhtml file for each chapter.
 
     :param input_html: The input html file.
@@ -90,22 +91,22 @@ def _parse_chapters(input_html: Path) -> Iterator[tuple[str, EtreeElement]]:
         msg = "The input HTML file does not exist: '{input_html}'"
         raise FileNotFoundError(msg)
 
-    with open(input_html, encoding="utf-8") as f:
+    with input_html.open(encoding="utf-8") as f:
         soup = bs4.BeautifulSoup(f, "html.parser")
 
     chapter: EtreeElement | None = None
 
     for elem in (x for x in soup if isinstance(x, Tag)):
         if elem.name == "h1":
-            id, chapter = new_chapter(elem)
-            yield id, chapter
+            chapter = new_chapter(elem)
+            yield chapter
             chapter = etree.SubElement(chapter, "body")
             chapter.append(etree.fromstring(str(elem)))
         elif chapter is not None:
             chapter.append(etree.fromstring(str(elem)))
 
 
-def parse_chapters(input_html: Path) -> list[tuple[str, EtreeElement]]:
+def parse_chapters(input_html: Path) -> list[EtreeElement]:
     """Parse chapters from an html file and create an xhtml file for each chapter.
 
     :param input_html: The input html file.
