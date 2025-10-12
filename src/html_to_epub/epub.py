@@ -4,24 +4,19 @@
 :created: 2025-10-10
 """
 
-import zipfile
 import re
-import uuid
-import random
-from typing import TypeAlias
 import shutil
-import string
 import uuid
+import zipfile
 from collections.abc import Iterator
-from datetime import datetime, timezone
 from pathlib import Path
+from typing import TypeAlias
 
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
 
-import os, sys, inspect
-from html_to_epub.parse_chapters import parse_chapters
 from html_to_epub.metadata import load_metadata
+from html_to_epub.parse_chapters import parse_chapters
 
 NSMAP = {
     "xml": "http://www.w3.org/XML/1998/namespace",
@@ -64,20 +59,6 @@ def _write_elem(elem: EtreeElement, path: Path) -> None:
     _ = path.write_bytes(as_str)
 
 
-def get_timestamp() -> str:
-    """Get the current date in ISO 8601 format in UTC timezone."""
-    now = datetime.now(timezone.utc)
-    return now.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def seeded_uuid_generator(seed: float) -> Iterator[str]:
-    """Generate a sequence of UUIDs based on a seed value."""
-    local_seed = random.Random(seed)
-    while True:
-        rand_uuid = uuid.UUID(int=local_seed.getrandbits(128))
-        yield str(rand_uuid)
-
-
 Metadatum: TypeAlias = tuple[str | None, dict[str, str] | None]
 Metadata: TypeAlias = dict[str, list[Metadatum]]
 
@@ -107,6 +88,7 @@ class EpubBook:
         self.add_author(author, role="author", uid="creator")
         self.add_metadata("dc:title", title)
         self.set_metadata("dc:identifier", identifier, id_="id")
+        self.set_metadata("dc:language", lang)
         # inferred metadata
         self.add_metadata("meta", md.created, property="dcterms:created")
         self.add_metadata("meta", md.modified, property="dcterms:modified")
@@ -127,7 +109,9 @@ class EpubBook:
         item = {"href": href, "id": id_, "media-type": media_type, **attrib}
         self.manifest.append((item, content))
 
-    def iter_chapters(self) -> Iterator[tuple[dict[str, str], bytes | EtreeElement | Path]]:
+    def iter_chapters(
+        self,
+    ) -> Iterator[tuple[dict[str, str], bytes | EtreeElement | Path]]:
         """Iterate over the chapters in this book."""
         for item in self.manifest:
             if item[0]["id"].startswith("chapter"):
@@ -211,48 +195,6 @@ class EpubBook:
             }
             self.add_metadata("meta", role, **attrib)
 
-    @property
-    def identifier(self) -> str | None:
-        """Get unique id for this epub."""
-        ids = self.get_metadata("dc:identifier")
-        if ids:
-            return ids[0][0]
-        return None
-
-    @identifier.setter
-    def identifier(self, uid: str) -> None:
-        """Set unique id for this epub.
-
-        :param uid: a unique identifier for this book
-        """
-        self.set_metadata("dc:identifier", uid, id_="id")
-
-    @property
-    def title(self) -> str | None:
-        """Get title."""
-        titles = self.get_metadata("dc:title")
-        if titles:
-            return titles[0][0]
-        return None
-
-    @title.setter
-    def title(self, title: str) -> None:
-        """Set title."""
-        self.add_metadata("dc:title", title)
-
-    @property
-    def language(self) -> str | None:
-        """Get language."""
-        langs = self.get_metadata("dc:language")
-        if langs:
-            return langs[0][0]
-        return None
-
-    @language.setter
-    def language(self, lang: str) -> None:
-        """Set language."""
-        self.set_metadata("dc:language", lang)
-
 
 class EpubWriter:
     """Write an EpubBook object to disk."""
@@ -309,7 +251,6 @@ class EpubWriter:
                 case _:
                     msg = f"Unsupported content type: {type(content)}"
                     raise ValueError(msg)
-
 
     def _write_package_opf(self) -> None:
         path = self.path / "OEBPS" / "package.opf"
@@ -373,14 +314,11 @@ class EpubWriter:
         self._write_package_opf()
         self._write_container_xml()
 
-        archive = self.path.with_suffix('.epub')
-        with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as zipf:
-            for item in self.path.rglob('*'):
+        archive = self.path.with_suffix(".epub")
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipf:
+            for item in self.path.rglob("*"):
                 archive_name = item.relative_to(self.path)
                 zipf.write(item, arcname=archive_name)
-
-    # def write(self) -> bytes:
-    #     """Write the epub file."""
 
 
 book = EpubBook("Make Rules Without Making Enemies", "Shay Hill")

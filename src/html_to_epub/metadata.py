@@ -47,15 +47,15 @@ want to use a different workflow.
 :created: 2025-10-11
 """
 
-from typing import Any
 import dataclasses
+import datetime
 import inspect
 import json
 import tomllib
 import warnings
 from contextlib import suppress
-from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 
 @dataclasses.dataclass
@@ -134,7 +134,7 @@ def _read_pyproject_toml() -> dict[str, Any] | None:
 
 def get_timestamp() -> str:
     """Get the current date and time in ISO 8601 format in UTC timezone."""
-    now = datetime.now(timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     return now.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
