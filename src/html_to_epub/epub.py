@@ -5,6 +5,7 @@
 """
 
 import random
+from typing import TypeAlias
 import shutil
 import uuid
 from collections.abc import Iterator
@@ -19,14 +20,31 @@ from html_to_epub.parse_chapters import parse_chapters
 from html_to_epub.metadata import load_metadata
 
 NSMAP = {
-    "XML": "http://www.w3.org/XML/1998/namespace",
-    "EPUB": "http://www.idpf.org/2007/ops",
-    "DAISY": "http://www.daisy.org/z3986/2005/ncx/",
-    "OPF": "http://www.idpf.org/2007/opf",
-    "CONTAINER": "urn:oasis:names:tc:opendocument:xmlns:container",
-    "DC": "http://purl.org/dc/elements/1.1/",
-    "XHTML": "http://www.w3.org/1999/xhtml",
+    "xml": "http://www.w3.org/XML/1998/namespace",
+    "epub": "http://www.idpf.org/2007/ops",
+    "daisy": "http://www.daisy.org/z3986/2005/ncx/",
+    "opf": "http://www.idpf.org/2007/opf",
+    "container": "urn:oasis:names:tc:opendocument:xmlns:container",
+    "dc": "http://purl.org/dc/elements/1.1/",
+    "xhtml": "http://www.w3.org/1999/xhtml",
 }
+
+
+def _qname_to_clark(qname: str) -> str:
+    """Convert a QName to Clark notation.
+
+    :param qname: the QName to convert (e.g., "dc:title" or "title")
+    :return: the Clark notation of the QName
+        (e.g., "{http://purl.org/dc/elements/1.1/}title" or "title")
+    """
+    if ":" in qname:
+        prefix, local = qname.split(":", 1)
+        uri = NSMAP.get(prefix.lower())
+        if uri is None:
+            msg = f"Unknown namespace prefix: '{prefix}'"
+            raise ValueError(msg)
+        return f"{{{uri}}}{local}"
+    return qname
 
 
 def _write_elem(elem: EtreeElement, path: Path) -> None:
@@ -56,14 +74,16 @@ def seeded_uuid_generator(seed: float) -> Iterator[str]:
         yield str(rand_uuid)
 
 
+Metadatum: TypeAlias = tuple[str | None, dict[str, str] | None]
+Metadata: TypeAlias = dict[str, list[Metadatum]]
+
+
 class EpubBook:
     """An in-memory representation of an epub book."""
 
     def __init__(self, seed: int, path: Path) -> None:
         """Itialize an EpubBook object."""
-        self.metadata: dict[
-            str | None, dict[str, list[tuple[str | None, dict[str, str] | None]]]
-        ] = {}
+        self.metadata: Metadata = {}
         uuid_gen = seeded_uuid_generator(seed)
         self.path = path
         self.identifier = next(uuid_gen)
@@ -71,15 +91,15 @@ class EpubBook:
             "opf": next(uuid_gen),
             "ncx": next(uuid_gen),
         }
+
+        # inferred metadata
         md = load_metadata()
-        self.add_metadata(None, "meta", md.created, {"property": "dcterms:created"})
-        self.add_metadata(None, "meta", md.modified, {"property": "dcterms:modified"})
+        self.add_metadata("meta", md.created, property="dcterms:created")
+        self.add_metadata("meta", md.modified, property="dcterms:modified")
         generator = f"{md.project} {md.version}"
-        self.add_metadata(
-            None, "meta", None, {"name": "generator", "content": generator}
-        )
+        self.add_metadata("meta", None, name_="generator", content=generator)
+
         self.manifest: list[dict[str, str]] = []
-        self.toc: list[str] = []  # list of (title, href)
 
     def add_item(
         self,
@@ -120,7 +140,6 @@ class EpubBook:
         num = self.count_chapters() + 1
         id_ = f"chapter{num:02d}"
         href = f"{id_}.xhtml"
-        self.toc.append(href)
         self.add_item(href, id_, "application/xhtml+xml", content)
 
     def add_image(self, content: Path) -> None:
@@ -128,7 +147,6 @@ class EpubBook:
         if not content.exists():
             msg = f"The image file does not exist: '{content}'"
             raise FileNotFoundError(msg)
-        # gc<item id="img1" href="images/image1.svg" media-type="image/svg+xml"/>
         id_ = content.stem
         href = f"images/{content.name}"
         media_type = {
@@ -144,41 +162,24 @@ class EpubBook:
         self.add_item(href, id_, media_type, content)
 
     def _lookup_metadata(
-        self, namespace: str | None, name: str
+        self, qname: str
     ) -> list[tuple[str | None, dict[str, str] | None]]:
         """Lookup self.metadata[namespace][name], creating any missing vals."""
-        if isinstance(namespace, str):
-            namespace = NSMAP.get(namespace, namespace)
-        metadata_namespace = self.metadata.setdefault(namespace, {})
-        return metadata_namespace.setdefault(name, [])
+        return self.metadata.setdefault(qname, [])
 
-    def add_metadata(
-        self,
-        namespace: str | None,
-        name: str,
-        value: str | None,
-        attrib: dict[str, str] | None = None,
-    ) -> None:
+    def add_metadata(self, qname: str, value: str | None, **attrib: str) -> None:
         """Append a value to self.metadata[namespace][name]."""
-        self._lookup_metadata(namespace, name).append((value, attrib))
+        attrib = {k.rstrip("_"): v for k, v in attrib.items()}
+        self.metadata.setdefault(qname, []).append((value, attrib))
 
-    def set_metadata(
-        self,
-        namespace: str | None,
-        name: str,
-        value: str | None,
-        attrib: dict[str, str] | None = None,
-    ) -> None:
+    def set_metadata(self, qname: str, value: str | None, **attrib: str) -> None:
         """Set the value of self.metadata[namespace][name][:]."""
-        self._lookup_metadata(namespace, name)[:] = [(value, attrib)]
+        attrib = {k.rstrip("_"): v for k, v in attrib.items()}
+        self.metadata.setdefault(qname, [])[:] = [(value, attrib)]
 
-    def get_metadata(
-        self, namespace: str | None, name: str
-    ) -> list[tuple[str | None, dict[str, str] | None]]:
+    def get_metadata(self, qname: str) -> list[Metadatum]:
         """Get the value of self.metadata[namespace][name]."""
-        if isinstance(namespace, str):
-            namespace = NSMAP.get(namespace, namespace)
-        return self.metadata.get(namespace, {}).get(name, [])
+        return self.metadata.get(qname, [])
 
     def add_author(
         self,
@@ -192,26 +193,26 @@ class EpubBook:
         <dc:creator **attrib>author</dc:creator>
         <meta **attrib>value</meta>
         """
-        self.add_metadata("DC", "creator", author, {"id": uid})
+        self.add_metadata("dc:creator", author, id_=uid)
         if file_as:
             attrib = {
                 "refines": "#" + uid,
                 "property": "file-as",
                 "scheme": "marc:relators",
             }
-            self.add_metadata(None, "meta", file_as, attrib)
+            self.add_metadata("meta", file_as, **attrib)
         if role:
             attrib = {
                 "refines": "#" + uid,
                 "property": "role",
                 "scheme": "marc:relators",
             }
-            self.add_metadata(None, "meta", role, attrib)
+            self.add_metadata("meta", role, **attrib)
 
     @property
     def identifier(self) -> str | None:
         """Get unique id for this epub."""
-        ids = self.get_metadata("DC", "identifier")
+        ids = self.get_metadata("dc:identifier")
         if ids:
             return ids[0][0]
         return None
@@ -222,12 +223,12 @@ class EpubBook:
 
         :param uid: a unique identifier for this book
         """
-        self.set_metadata("DC", "identifier", uid, {"id": "id"})
+        self.set_metadata("dc:identifier", uid, id_="id")
 
     @property
     def title(self) -> str | None:
         """Get title."""
-        titles = self.get_metadata("DC", "title")
+        titles = self.get_metadata("dc:title")
         if titles:
             return titles[0][0]
         return None
@@ -235,12 +236,12 @@ class EpubBook:
     @title.setter
     def title(self, title: str) -> None:
         """Set title."""
-        self.add_metadata("DC", "title", title)
+        self.add_metadata("dc:title", title)
 
     @property
     def language(self) -> str | None:
         """Get language."""
-        langs = self.get_metadata("DC", "language")
+        langs = self.get_metadata("dc:language")
         if langs:
             return langs[0][0]
         return None
@@ -248,7 +249,7 @@ class EpubBook:
     @language.setter
     def language(self, lang: str) -> None:
         """Set language."""
-        self.set_metadata("DC", "language", lang)
+        self.set_metadata("dc:language", lang)
 
 
 class EpubWriter:
@@ -266,15 +267,14 @@ class EpubWriter:
     def _get_opf_metadata(self) -> EtreeElement:
         """Get the metadata element for package.opf."""
         metadata = etree.Element(
-            "metadata", nsmap={"dc": NSMAP["DC"], "opf": NSMAP["OPF"]}
+            "metadata", nsmap={"dc": NSMAP["dc"], "opf": NSMAP["opf"]}
         )
 
-        for ns, names in self.book.metadata.items():
-            for name, text_attrib in names.items():
-                tag = f"{{{ns}}}{name}" if ns else name
-                for text, attrib in text_attrib:
-                    elem = etree.SubElement(metadata, tag, attrib=attrib or {})
-                    elem.text = text
+        for qname, metas in self.book.metadata.items():
+            tag = _qname_to_clark(qname)
+            for text, attrib in metas:
+                elem = etree.SubElement(metadata, tag, attrib=attrib or {})
+                elem.text = text
         return metadata
 
     def _get_opf_manifest(self) -> EtreeElement:
@@ -297,7 +297,7 @@ class EpubWriter:
         root = etree.Element(
             "package",
             attrib={
-                "xmlns": NSMAP["OPF"],
+                "xmlns": NSMAP["opf"],
                 "unique-identifier": self.book.uuids["opf"],
                 "version": "3.0",
                 "prefix": "rendition: http://www.idpf.org/vocab/rendition/#",
@@ -313,7 +313,7 @@ class EpubWriter:
 
     def _write_container_xml(self) -> None:
         path = self.book.path / "META-INF" / "container.xml"
-        attrib = {"version": "1.0", "xmlns": NSMAP["CONTAINER"]}
+        attrib = {"version": "1.0", "xmlns": NSMAP["container"]}
         root = etree.Element("container", attrib)
         attrib = {
             "full-path": "OEBPS/package.opf",
@@ -326,14 +326,14 @@ class EpubWriter:
     def new_nav_xhtml(self) -> EtreeElement:
         """Write the navigation xhtml file."""
         root = etree.Element(
-            "html", nsmap={None: NSMAP["XHTML"], "epub": NSMAP["EPUB"]}
+            "html", nsmap={None: NSMAP["xhtml"], "epub": NSMAP["epub"]}
         )
         head = etree.SubElement(root, "head")
         title = etree.SubElement(head, "title")
         title.text = "Table of Contents"
         body = etree.SubElement(root, "body")
         nav = etree.SubElement(
-            body, "nav", attrib={f"{{{NSMAP['EPUB']}}}type": "toc", "id": "toc"}
+            body, "nav", attrib={f"{{{NSMAP['epub']}}}type": "toc", "id": "toc"}
         )
         h1 = etree.SubElement(nav, "h1")
         h1.text = "Table of Contents"
