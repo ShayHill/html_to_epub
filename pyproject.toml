@@ -7,7 +7,7 @@ license = "MIT"
 authors = [
     { name = "Shay Hill", email = "shay_public@hotmail.com" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "beautifulsoup4>=4.14.2",
     "lxml>=6.0.2",
@@ -47,7 +47,7 @@ log_cli = 1
 [tool.tox]
 legacy_tox_ini = """
 [tox]
-envlist = py{310,311,312,313}
+envlist = py{311,312,313}
 
 [testenv]
 deps = pytest
@@ -62,7 +62,7 @@ convention = "pep257"
 include = ["src"]
 exclude = ["**/__pycache__.py"]
 
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 pythonPlatform = "Any"
 
 typeCheckingMode = "strict"

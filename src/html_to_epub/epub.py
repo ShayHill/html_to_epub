@@ -14,7 +14,9 @@ from pathlib import Path
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
 
+import os, sys, inspect
 from html_to_epub.parse_chapters import parse_chapters
+from html_to_epub.metadata import load_metadata
 
 NSMAP = {
     "XML": "http://www.w3.org/XML/1998/namespace",
@@ -28,6 +30,11 @@ NSMAP = {
 
 
 def _write_elem(elem: EtreeElement, path: Path) -> None:
+    """Write an XML element to a file.
+
+    :param elem: the XML element to write
+    :param path: the path to write the XML element to
+    """
     path.parent.mkdir(exist_ok=True, parents=True)
     as_str = etree.tostring(
         elem, encoding="utf-8", xml_declaration=True, pretty_print=True
@@ -55,7 +62,7 @@ class EpubBook:
     def __init__(self, seed: int, path: Path) -> None:
         """Itialize an EpubBook object."""
         self.metadata: dict[
-            str | None, dict[str, list[tuple[str, dict[str, str] | None]]]
+            str | None, dict[str, list[tuple[str | None, dict[str, str] | None]]]
         ] = {}
         uuid_gen = seeded_uuid_generator(seed)
         self.path = path
@@ -64,8 +71,12 @@ class EpubBook:
             "opf": next(uuid_gen),
             "ncx": next(uuid_gen),
         }
-        self.set_metadata(
-            None, "meta", get_timestamp(), {"property": "dcterms:created"}
+        md = load_metadata()
+        self.add_metadata(None, "meta", md.created, {"property": "dcterms:created"})
+        self.add_metadata(None, "meta", md.modified, {"property": "dcterms:modified"})
+        generator = f"{md.project} {md.version}"
+        self.add_metadata(
+            None, "meta", None, {"name": "generator", "content": generator}
         )
         self.manifest: list[dict[str, str]] = []
         self.toc: list[str] = []  # list of (title, href)
@@ -134,7 +145,7 @@ class EpubBook:
 
     def _lookup_metadata(
         self, namespace: str | None, name: str
-    ) -> list[tuple[str, dict[str, str] | None]]:
+    ) -> list[tuple[str | None, dict[str, str] | None]]:
         """Lookup self.metadata[namespace][name], creating any missing vals."""
         if isinstance(namespace, str):
             namespace = NSMAP.get(namespace, namespace)
@@ -145,7 +156,7 @@ class EpubBook:
         self,
         namespace: str | None,
         name: str,
-        value: str,
+        value: str | None,
         attrib: dict[str, str] | None = None,
     ) -> None:
         """Append a value to self.metadata[namespace][name]."""
@@ -155,7 +166,7 @@ class EpubBook:
         self,
         namespace: str | None,
         name: str,
-        value: str,
+        value: str | None,
         attrib: dict[str, str] | None = None,
     ) -> None:
         """Set the value of self.metadata[namespace][name][:]."""
@@ -163,7 +174,7 @@ class EpubBook:
 
     def get_metadata(
         self, namespace: str | None, name: str
-    ) -> list[tuple[str, dict[str, str] | None]]:
+    ) -> list[tuple[str | None, dict[str, str] | None]]:
         """Get the value of self.metadata[namespace][name]."""
         if isinstance(namespace, str):
             namespace = NSMAP.get(namespace, namespace)
@@ -344,10 +355,10 @@ class EpubWriter:
 
 
 book = EpubBook(seed=42, path=Path("./temp_mybook"))
-book.title = "My Book Title"
+book.title = "Make Rules Without Making Enemies"
 book.language = "en"
-book.add_author("Shay Hill", uid="creator")
-book.add_author("bob", file_as="Robert", role="helper", uid="coauthor")
+book.add_author("Shay Hill", role="author", uid="creator")
+# book.add_author("bob", file_as="Robert", role="helper", uid="coauthor")
 
 html = Path.home() / "GitHub/Python/make_rules/output/generated_html/make_rules.html"
 for chapter in parse_chapters(html):

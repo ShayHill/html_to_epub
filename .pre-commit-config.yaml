@@ -46,7 +46,7 @@ repos:
   - id: mypy
     name: mypy
     language: python
-    language_version: python 3.10
+    language_version: python 3.11
     types: [python]
     require_serial: true
     verbose: true
@@ -60,7 +60,7 @@ repos:
   rev: v3.21.0
   hooks:
   - args:
-    - --py310-plus
+    - --py311-plus
     id: pyupgrade
 
 - repo: https://github.com/Lucas-C/pre-commit-hooks
@@ -117,7 +117,7 @@ repos:
     - id: ruff
       exclude: "tests"
       args:
-      - --target-version=py310
+      - --target-version=py311
       - --select=ALL
       - --ignore=COM812,D203,D213,ISC003,FLY,S311
       - --fix
