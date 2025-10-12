@@ -4,9 +4,13 @@
 :created: 2025-10-10
 """
 
+import zipfile
+import re
+import uuid
 import random
 from typing import TypeAlias
 import shutil
+import string
 import uuid
 from collections.abc import Iterator
 from datetime import datetime, timezone
@@ -78,28 +82,38 @@ Metadatum: TypeAlias = tuple[str | None, dict[str, str] | None]
 Metadata: TypeAlias = dict[str, list[Metadatum]]
 
 
+def stubize(text: str) -> str:
+    """Sanitize a string (book title) to use as a directory name."""
+    text = text.replace(" ", "_")
+    text = re.sub(r"\W", "", text)
+    text = text.lower()
+    if text and text[0].isdigit():
+        text = "_" + text
+    return text
+
+
 class EpubBook:
     """An in-memory representation of an epub book."""
 
-    def __init__(self, seed: int, path: Path) -> None:
+    def __init__(
+        self, title: str, author: str, lang: str = "en", identifier: str | None = None
+    ) -> None:
         """Itialize an EpubBook object."""
-        self.metadata: Metadata = {}
-        uuid_gen = seeded_uuid_generator(seed)
-        self.path = path
-        self.identifier = next(uuid_gen)
-        self.uuids = {
-            "opf": next(uuid_gen),
-            "ncx": next(uuid_gen),
-        }
-
-        # inferred metadata
         md = load_metadata()
+        if identifier is None:
+            identifier = str(uuid.uuid5(uuid.NAMESPACE_DNS, str(md)))
+
+        self.metadata: Metadata = {}
+        self.add_author(author, role="author", uid="creator")
+        self.add_metadata("dc:title", title)
+        self.set_metadata("dc:identifier", identifier, id_="id")
+        # inferred metadata
         self.add_metadata("meta", md.created, property="dcterms:created")
         self.add_metadata("meta", md.modified, property="dcterms:modified")
         generator = f"{md.project} {md.version}"
         self.add_metadata("meta", None, name_="generator", content=generator)
 
-        self.manifest: list[dict[str, str]] = []
+        self.manifest: list[tuple[dict[str, str], bytes | EtreeElement | Path]] = []
 
     def add_item(
         self,
@@ -111,24 +125,12 @@ class EpubBook:
     ) -> None:
         """Add an item to the manifest and write the content to disk."""
         item = {"href": href, "id": id_, "media-type": media_type, **attrib}
-        self.manifest.append(item)
-        path = self.path / "OEBPS" / item["href"]
-        match content:
-            case bytes():
-                _ = path.write_bytes(content)
-            case EtreeElement():
-                _write_elem(content, path)
-            case Path():
-                path.parent.mkdir(exist_ok=True, parents=True)
-                _ = shutil.copy2(content, path)
-            case _:
-                msg = f"Unsupported content type: {type(content)}"
-                raise ValueError(msg)
+        self.manifest.append((item, content))
 
-    def iter_chapters(self) -> Iterator[dict[str, str]]:
+    def iter_chapters(self) -> Iterator[tuple[dict[str, str], bytes | EtreeElement | Path]]:
         """Iterate over the chapters in this book."""
         for item in self.manifest:
-            if item["id"].startswith("chapter"):
+            if item[0]["id"].startswith("chapter"):
                 yield item
 
     def count_chapters(self) -> int:
@@ -255,12 +257,13 @@ class EpubBook:
 class EpubWriter:
     """Write an EpubBook object to disk."""
 
-    def __init__(self, book: EpubBook) -> None:
+    def __init__(self, book: EpubBook, path: Path) -> None:
         """Write an epub file from an EpubBook object."""
         self.book = book
+        self.path = path
 
     def _write_mimetype(self) -> None:
-        path = self.book.path / "mimetype"
+        path = self.path / "mimetype"
         path.parent.mkdir(exist_ok=True, parents=True)
         _ = path.write_text("application/epub+zip", encoding="utf-8")
 
@@ -280,25 +283,41 @@ class EpubWriter:
     def _get_opf_manifest(self) -> EtreeElement:
         """Get the manifest element for package.opf."""
         manifest = etree.Element("manifest")
-        for item in self.book.manifest:
+        for item, _ in self.book.manifest:
             _ = etree.SubElement(manifest, "item", attrib=item)
         return manifest
 
     def _get_opf_spine(self) -> EtreeElement:
         """Get the spine element for package.opf."""
         spine = etree.Element("spine")
-        for chapter in self.book.iter_chapters():
+        for chapter, _ in self.book.iter_chapters():
             _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
-
         return spine
 
+    def _pack_manifest(self) -> None:
+        """Write or copy all manifest items to disk."""
+        for attrib, content in self.book.manifest:
+            path = self.path / "OEBPS" / attrib["href"]
+            match content:
+                case bytes():
+                    _ = path.write_bytes(content)
+                case EtreeElement():
+                    _write_elem(content, path)
+                case Path():
+                    path.parent.mkdir(exist_ok=True, parents=True)
+                    _ = shutil.copy2(content, path)
+                case _:
+                    msg = f"Unsupported content type: {type(content)}"
+                    raise ValueError(msg)
+
+
     def _write_package_opf(self) -> None:
-        path = self.book.path / "OEBPS" / "package.opf"
+        path = self.path / "OEBPS" / "package.opf"
         root = etree.Element(
             "package",
             attrib={
                 "xmlns": NSMAP["opf"],
-                "unique-identifier": self.book.uuids["opf"],
+                "unique-identifier": "id",
                 "version": "3.0",
                 "prefix": "rendition: http://www.idpf.org/vocab/rendition/#",
             },
@@ -312,7 +331,7 @@ class EpubWriter:
         _write_elem(root, path)
 
     def _write_container_xml(self) -> None:
-        path = self.book.path / "META-INF" / "container.xml"
+        path = self.path / "META-INF" / "container.xml"
         attrib = {"version": "1.0", "xmlns": NSMAP["container"]}
         root = etree.Element("container", attrib)
         attrib = {
@@ -338,7 +357,7 @@ class EpubWriter:
         h1 = etree.SubElement(nav, "h1")
         h1.text = "Table of Contents"
         ol = etree.SubElement(nav, "ol")
-        for chapter in self.book.iter_chapters():
+        for chapter, _ in self.book.iter_chapters():
             li = etree.SubElement(ol, "li")
             a = etree.SubElement(li, "a", attrib={"href": chapter["href"]})
             a.text = chapter["id"]
@@ -346,19 +365,25 @@ class EpubWriter:
 
     def write(self) -> None:
         """Write the epub file."""
+        if self.path.exists():
+            shutil.rmtree(self.path)
+        self.path.mkdir(parents=True)
+        self._pack_manifest()
         self._write_mimetype()
         self._write_package_opf()
         self._write_container_xml()
+
+        archive = self.path.with_suffix('.epub')
+        with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as zipf:
+            for item in self.path.rglob('*'):
+                archive_name = item.relative_to(self.path)
+                zipf.write(item, arcname=archive_name)
 
     # def write(self) -> bytes:
     #     """Write the epub file."""
 
 
-book = EpubBook(seed=42, path=Path("./temp_mybook"))
-book.title = "Make Rules Without Making Enemies"
-book.language = "en"
-book.add_author("Shay Hill", role="author", uid="creator")
-# book.add_author("bob", file_as="Robert", role="helper", uid="coauthor")
+book = EpubBook("Make Rules Without Making Enemies", "Shay Hill")
 
 html = Path.home() / "GitHub/Python/make_rules/output/generated_html/make_rules.html"
 for chapter in parse_chapters(html):
@@ -368,7 +393,7 @@ svgs = Path.home() / "GitHub/Python/make_rules/input/markdown/images"
 for svg in svgs.glob("*.svg"):
     book.add_image(svg)
 
-writer = EpubWriter(book)
+writer = EpubWriter(book, Path("./temp_mybook"))
 nav = writer.new_nav_xhtml()
 book.add_item("nav.xhtml", "nav", "application/xhtml+xml", nav, properties="nav")
 
