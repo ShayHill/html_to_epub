@@ -49,7 +49,7 @@ def new_chapter(html_title: Tag) -> EtreeElement:
         a new chapter.
     :return: A tuple of the chapter ID and the root XHTML element for the chapter.
     """
-    root = etree.Element("html", nsmap={None: "http://www.w3.org/1999/xhtml"})
+    root = etree.Element("html", nsmap={None: "http://www.w3.org/1999/xhtml", 'epub': NSMAP['epub']})
     head = etree.SubElement(root, "head")
     title = etree.SubElement(head, "title")
     title.text = html_title.text
@@ -146,7 +146,7 @@ def reformat_endnotes(endnotes: EtreeElement) -> None:
         assert len(li) == 1, "Expected a single child in li"
         assert li[0].tag == "p", "Expected a single p in li"
         endnotes.append(li)
-        li.tag = "aside"
+        li.tag = "div"
         li.set(clark("epub:type"), "footnote")
         li_id = li.get("id")
         assert li_id is not None, "Expected li to have an id"

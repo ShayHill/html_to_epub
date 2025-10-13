@@ -37,16 +37,6 @@ Metadatum: TypeAlias = tuple[str | None, dict[str, str] | None]
 Metadata: TypeAlias = dict[str, list[Metadatum]]
 
 
-def stubize(text: str) -> str:
-    """Sanitize a string (book title) to use as a directory name."""
-    text = text.replace(" ", "_")
-    text = re.sub(r"\W", "", text)
-    text = text.lower()
-    if text and text[0].isdigit():
-        text = "_" + text
-    return text
-
-
 class EpubBook:
     """An in-memory representation of an epub book."""
 
@@ -205,6 +195,7 @@ class EpubWriter:
     def _get_opf_spine(self) -> EtreeElement:
         """Get the spine element for package.opf."""
         spine = etree.Element("spine")
+        _ = etree.SubElement(spine, "itemref", attrib={"idref": "nav", "linear": "no"})
         for chapter, _ in self.book.iter_chapters():
             _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
         return spine
