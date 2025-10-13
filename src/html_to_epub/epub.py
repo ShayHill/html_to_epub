@@ -262,10 +262,10 @@ class EpubWriter:
         h1 = etree.SubElement(nav, "h1")
         h1.text = "Table of Contents"
         ol = etree.SubElement(nav, "ol")
-        for chapter, _ in self.book.iter_chapters():
+        for chapter, elem in self.book.iter_chapters():
             li = etree.SubElement(ol, "li")
             a = etree.SubElement(li, "a", attrib={"href": chapter["href"]})
-            a.text = chapter["id"]
+            a.text = elem[0][0].text # head . title . text
         return root
 
     def write(self) -> None:
