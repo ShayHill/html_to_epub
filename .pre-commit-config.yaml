@@ -112,6 +112,7 @@ repos:
   # ISC003 Explicitly concatenated string should be implicitly concatenated
   # FLY Use f-string instead of ...
   # S311 Starndard pseudo-random generators are not suitable for security/cryptographic purposes
+  # S101 Use of assert detected.
   rev: 'v0.14.0'
   hooks:
     - id: ruff
@@ -119,7 +120,7 @@ repos:
       args:
       - --target-version=py311
       - --select=ALL
-      - --ignore=COM812,D203,D213,ISC003,FLY,S311
+      - --ignore=COM812,D203,D213,ISC003,FLY,S311,S101
       - --fix
       - --fixable=RUF022
     - id: ruff

@@ -9,6 +9,7 @@ winget install 9PFSPMJKKQHT
 :created: 2025-10-11
 """
 
+import copy
 import re
 from collections.abc import Iterator
 from pathlib import Path
@@ -17,6 +18,8 @@ import bs4
 from bs4.element import Tag
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
+
+from html_to_epub.epub_namespace import NSMAP, clark
 
 _CSS_CLASS = re.compile(r"\.(?P<class_name>\w[\w\-]*)\b")
 
@@ -37,27 +40,6 @@ def extract_css_class_names(css: Path) -> set[str]:
     with css.open(encoding="utf-8") as f:
         css_content = f.read()
     return {match.group("class_name") for match in _CSS_CLASS.finditer(css_content)}
-
-
-def transfer_attributes(html_elem: Tag, xml_elem: EtreeElement) -> None:
-    """Transfer attributes from a BeautifulSoup Tag to an lxml Element.
-
-    Only attributes in the _KEEP_ATTRIBS set will be transferred.
-
-    :param html_elem: The BeautifulSoup Tag to transfer attributes from.
-    :param xml_elem: The lxml Element to transfer attributes to.
-    """
-    unknown_attrs = set(html_elem.attrs) - _KEEP_ATTRIBS - _DUMP_ATTRIBS
-    if unknown_attrs:
-        msg = f"Unknown attributes found: {unknown_attrs}"
-        raise NotImplementedError(msg)
-
-    for attr in set(html_elem.attrs) & _KEEP_ATTRIBS:
-        value = html_elem.attrs[attr]
-        if isinstance(value, str):
-            xml_elem.set(attr, value)
-        else:
-            xml_elem.set(attr, " ".join(value))
 
 
 def new_chapter(html_title: Tag) -> EtreeElement:
@@ -96,13 +78,85 @@ def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
     chapter: EtreeElement | None = None
 
     for elem in (x for x in soup if isinstance(x, Tag)):
-        if elem.name == "h1":
+        if elem.name == "div" and elem.attrs.get("role") == "doc-endnotes":
+            yield etree.fromstring(str(elem))
+        elif elem.name == "h1":
             chapter = new_chapter(elem)
             yield chapter
             chapter = etree.SubElement(chapter, "body")
             chapter.append(etree.fromstring(str(elem)))
         elif chapter is not None:
             chapter.append(etree.fromstring(str(elem)))
+
+
+def reformat_endnotes(endnotes: EtreeElement) -> None:
+    """Reformat footnotes in an element to be more suitable for ePub.
+
+    Input html has endnotes as a div containing an ordered list of footnotes. We
+    select from this list for the footnotes in each chapter. But first, some
+    reformatting is required.
+
+    ```
+    <div role="doc-endnotes">
+      <ol>
+        <li id="fn:1">
+          <p>
+            note <a href="#fnref:1" role="doc-backlink">&#8617;</a>
+          </p>
+        </li>
+        <li id="fn:2">
+          <p>
+            note <a href="#fnref:1" role="doc-backlink">&#8617;</a>
+          </p>
+        </li>
+      </ol>
+    </div>
+    ```
+
+    - change the ol to a sequence of asides
+    - add footnote numbers to the the footnote text. Not every chapter will have
+      every footnote, so we need some indicator of which footnote is which.
+    - add `epub:type="footnote"` to each aside
+    - change the backlink text to "↩ back". Many fonts do not have `&#8617;`, and
+      tiny links are hard to click on a touchscreen even when the character is
+      present.
+
+    ```
+    <div role="doc-endnotes">
+      <aside id="fn:1" epub:type="footnote">
+        <p>
+          <em>note 1</em>: note <a href="#fnref:1" role="doc-backlink">&#8617; back</a>
+        </p>
+      </aside>
+      <aside id="fn:2" epub:type="footnote">
+        <p>
+          <em>note 2</em>: note <a href="#fnref:2" role="doc-backlink">&#8617; back</a>
+        </p>
+      </aside>
+    </div>
+    ```
+    """
+    cache = etree.Element("div", nsmap=NSMAP)
+    assert len(endnotes) == 1, "Expected a single child in endnotes"
+    assert endnotes[0].tag == "ol", "Expected a single ol"
+    ol = endnotes[0]
+    cache.append(ol)
+    for li in ol:
+        assert li.tag == "li", "Expected li in ol"
+        assert len(li) == 1, "Expected a single child in li"
+        assert li[0].tag == "p", "Expected a single p in li"
+        endnotes.append(li)
+        li.tag = "aside"
+        li.set(clark("epub:type"), "footnote")
+        li_id = li.get("id")
+        assert li_id is not None, "Expected li to have an id"
+        assert re.match(r"^fn:\d+$", li_id), f"Unexpected li id: {li_id}"
+        par = li[0]
+        note_num = li_id.split(":")[-1]
+        par.text = f"{note_num}. {par.text or ''}"
+        backlinks = list(par.xpath(".//a[@role='doc-backlink']"))
+        assert len(backlinks) == 1, "Expected a single backlink in footnote"
+        backlinks[0].text = "↩ back"
 
 
 def parse_chapters(input_html: Path) -> list[EtreeElement]:
@@ -114,4 +168,43 @@ def parse_chapters(input_html: Path) -> list[EtreeElement]:
     Any H1 will be the start of a new chapter. Content before the first H1 will be
     ignored.
     """
-    return list(_parse_chapters(input_html))
+    chapters: list[EtreeElement] = []
+    endnotes: EtreeElement | None = None
+    for elem in _parse_chapters(input_html):
+        if elem.tag == "html":
+            chapters.append(elem)
+        elif elem.tag == "div" and elem.get("role") == "doc-endnotes":
+            if endnotes is not None:
+                msg = "Multiple endnote sections found."
+                raise NotImplementedError(msg)
+            endnotes = elem
+        else:
+            msg = f"Unexpected element: {etree.tostring(elem, encoding='unicode')}"
+            raise ValueError(msg)
+
+    if endnotes is None or not chapters:
+        return chapters
+
+    reformat_endnotes(endnotes)
+
+    for chapter in chapters:
+        refs = list(chapter.xpath(".//*[@role='doc-noteref']"))
+        if not refs:
+            continue
+        chap_endnotes = copy.deepcopy(endnotes)
+        for ref in refs:
+            ref.set(clark("epub:type"), "noteref")
+            # make the reference larger and easier to click
+            ref.text = f"[{ref.text}]"
+        ref_ids = [x.get("href", "").lstrip("#") for x in refs if x.get("href")]
+        for aside in chap_endnotes:
+            if aside.get("id") not in ref_ids:
+                chap_endnotes.remove(aside)
+        body = chapter.find("body")
+        assert body is not None, "Chapter has no body element"
+        if len(chap_endnotes):
+            fn_head = etree.SubElement(body, "h3", attrib={"class": "footnote_header"})
+            fn_head.text = "footnotes"
+            body.append(chap_endnotes)
+
+    return chapters

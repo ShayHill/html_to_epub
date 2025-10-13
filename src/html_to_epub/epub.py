@@ -15,35 +15,9 @@ from typing import TypeAlias
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
 
+from html_to_epub.epub_namespace import NSMAP, clark
 from html_to_epub.metadata import load_metadata
 from html_to_epub.parse_chapters import parse_chapters
-
-NSMAP = {
-    "xml": "http://www.w3.org/XML/1998/namespace",
-    "epub": "http://www.idpf.org/2007/ops",
-    "daisy": "http://www.daisy.org/z3986/2005/ncx/",
-    "opf": "http://www.idpf.org/2007/opf",
-    "container": "urn:oasis:names:tc:opendocument:xmlns:container",
-    "dc": "http://purl.org/dc/elements/1.1/",
-    "xhtml": "http://www.w3.org/1999/xhtml",
-}
-
-
-def _qname_to_clark(qname: str) -> str:
-    """Convert a QName to Clark notation.
-
-    :param qname: the QName to convert (e.g., "dc:title" or "title")
-    :return: the Clark notation of the QName
-        (e.g., "{http://purl.org/dc/elements/1.1/}title" or "title")
-    """
-    if ":" in qname:
-        prefix, local = qname.split(":", 1)
-        uri = NSMAP.get(prefix.lower())
-        if uri is None:
-            msg = f"Unknown namespace prefix: '{prefix}'"
-            raise ValueError(msg)
-        return f"{{{uri}}}{local}"
-    return qname
 
 
 def _write_elem(elem: EtreeElement, path: Path) -> None:
@@ -214,9 +188,8 @@ class EpubWriter:
         metadata = etree.Element(
             "metadata", nsmap={"dc": NSMAP["dc"], "opf": NSMAP["opf"]}
         )
-
         for qname, metas in self.book.metadata.items():
-            tag = _qname_to_clark(qname)
+            tag = clark(qname)
             for text, attrib in metas:
                 elem = etree.SubElement(metadata, tag, attrib=attrib or {})
                 elem.text = text
@@ -293,7 +266,7 @@ class EpubWriter:
         title.text = "Table of Contents"
         body = etree.SubElement(root, "body")
         nav = etree.SubElement(
-            body, "nav", attrib={f"{{{NSMAP['epub']}}}type": "toc", "id": "toc"}
+            body, "nav", attrib={clark("epub:type"): "toc", "id": "toc"}
         )
         h1 = etree.SubElement(nav, "h1")
         h1.text = "Table of Contents"
@@ -331,7 +304,7 @@ svgs = Path.home() / "GitHub/Python/make_rules/input/markdown/images"
 for svg in svgs.glob("*.svg"):
     book.add_image(svg)
 
-writer = EpubWriter(book, Path("./temp_mybook"))
+writer = EpubWriter(book, Path("./make_rules"))
 nav = writer.new_nav_xhtml()
 book.add_item("nav.xhtml", "nav", "application/xhtml+xml", nav, properties="nav")
 
