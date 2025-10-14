@@ -84,7 +84,9 @@ def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
         soup = bs4.BeautifulSoup(f, "html.parser")
 
     chapter: EtreeElement | None = None
-    before_chapter_one = True
+    chapter_num = 0
+
+    anchor_names: set[str] = set()
 
     for elem in (x for x in soup if isinstance(x, Tag)):
         if elem.name == "div" and elem.attrs.get("role") == "doc-endnotes":
@@ -93,15 +95,15 @@ def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
 
         do_new_chapter = False
         if elem.name == "h1":
-            before_chapter_one = False
+            chapter_num += 1
             do_new_chapter = True
         do_new_chapter = do_new_chapter or (
-            before_chapter_one
+            chapter_num == 0
             and elem.name == "p"
             and elem.attrs.get("class") == ["book-title"]
         )
         do_new_chapter = do_new_chapter or (
-            before_chapter_one
+            chapter_num == 0
             and elem.name == "div"
             and elem.attrs.get("class")[0] in {"copyright", "dedication"}
         )
@@ -112,9 +114,14 @@ def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
             if elem.attrs.get('class') == ['dedication']:
                 heading = etree.SubElement(chapter, "h2")
                 heading.text = "Dedication"
-
             chapter.append(etree.fromstring(str(elem)))
         elif chapter is not None:
+            if chapter_num and elem.name == "h2":
+                # ensure anchor name is unique
+                anchor = elem.get("id") or 'sec'
+                while anchor in anchor_names:
+                    anchor = f"ch{chapter_num}_{anchor}"
+                anchor_names.add(anchor)
             chapter.append(etree.fromstring(str(elem)))
 
 

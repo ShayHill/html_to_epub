@@ -314,10 +314,22 @@ class EpubWriter:
         h1 = etree.SubElement(nav, "h1")
         h1.text = "Table of Contents"
         ol = etree.SubElement(nav, "ol")
+
         for chapter, elem in self.book.iter_chapters():
-            li = etree.SubElement(ol, "li")
+            assert isinstance(elem, EtreeElement), "expected EtreeElement"
+            li = etree.SubElement(ol, "li", attrib={"class": "toc-level-1"})
             a = etree.SubElement(li, "a", attrib={"href": chapter["href"]})
             a.text = elem[0][0].text  # head . title . text
+
+            h2s = elem.findall(".//h2")
+            if not h2s:
+                continue
+            sub_ol = etree.SubElement(li, "ol")
+            for h2 in h2s:
+                li = etree.SubElement(sub_ol, "li", attrib={"class": "toc-level-2"})
+                href = f'{chapter["href"]}#{h2.get("id", "")}'
+                a = etree.SubElement(li, "a", attrib={"href": href})
+                a.text = h2.text
         return root
 
     def write(self) -> None:
@@ -341,6 +353,7 @@ class EpubWriter:
                     continue
                 archive_name = item.relative_to(self.path)
                 zipf.write(item, arcname=archive_name)
+
 
 # ===================================================================================
 #   Put together the Make Rules book
@@ -366,11 +379,11 @@ for i, chapter in enumerate(parse_chapters(HTML)):
 
 # CSS
 
-book.add_item( "styles/main.css", "style", "text/css", CSS)
+book.add_item("styles/main.css", "style", "text/css", CSS)
 
 # Fonts
 
-for font in FONTS.glob('*'):
+for font in FONTS.glob("*"):
     book.add_font(font)
 
 # Images
