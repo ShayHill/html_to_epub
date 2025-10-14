@@ -49,14 +49,22 @@ def new_chapter(html_title: Tag) -> EtreeElement:
         a new chapter.
     :return: A tuple of the chapter ID and the root XHTML element for the chapter.
     """
-    root = etree.Element("html", nsmap={None: "http://www.w3.org/1999/xhtml", 'epub': NSMAP['epub']})
+    root = etree.Element(
+        "html", nsmap={None: "http://www.w3.org/1999/xhtml", "epub": NSMAP["epub"]}
+    )
     head = etree.SubElement(root, "head")
     title = etree.SubElement(head, "title")
-    title.text = html_title.text
+    if html_title.name == 'div':
+        title.text = html_title.attrs.get('class')[0]
+    else:
+        title.text = html_title.text
     _ = etree.SubElement(
-        head, "link", rel="stylesheet", href="../styles/main.css", type="text/css"
+        head, "link", rel="stylesheet", href="styles/main.css", type="text/css"
     )
     return root
+
+
+chapter_starting_classes = [["book-title"], ["copyright"], ["dedication"]]
 
 
 def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
@@ -76,14 +84,35 @@ def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
         soup = bs4.BeautifulSoup(f, "html.parser")
 
     chapter: EtreeElement | None = None
+    before_chapter_one = True
 
     for elem in (x for x in soup if isinstance(x, Tag)):
         if elem.name == "div" and elem.attrs.get("role") == "doc-endnotes":
             yield etree.fromstring(str(elem))
-        elif elem.name == "h1":
+            continue
+
+        do_new_chapter = False
+        if elem.name == "h1":
+            before_chapter_one = False
+            do_new_chapter = True
+        do_new_chapter = do_new_chapter or (
+            before_chapter_one
+            and elem.name == "p"
+            and elem.attrs.get("class") == ["book-title"]
+        )
+        do_new_chapter = do_new_chapter or (
+            before_chapter_one
+            and elem.name == "div"
+            and elem.attrs.get("class")[0] in {"copyright", "dedication"}
+        )
+        if do_new_chapter:
             chapter = new_chapter(elem)
             yield chapter
             chapter = etree.SubElement(chapter, "body")
+            if elem.attrs.get('class') == ['dedication']:
+                heading = etree.SubElement(chapter, "h2")
+                heading.text = "Dedication"
+
             chapter.append(etree.fromstring(str(elem)))
         elif chapter is not None:
             chapter.append(etree.fromstring(str(elem)))

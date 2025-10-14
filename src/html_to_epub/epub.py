@@ -11,6 +11,7 @@ import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import TypeAlias
+from html_to_epub.paths import HTML, COVER_IMAGE, CSS, IMAGES, FONTS
 
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
@@ -85,14 +86,19 @@ class EpubBook:
         """Count the number of chapters in this book."""
         return sum(1 for _ in self.iter_chapters())
 
-    def add_chapter(self, content: EtreeElement) -> None:
+    def add_chapter(
+        self, content: EtreeElement, chapter_name: str | None = None
+    ) -> None:
         """Add a chapter to this book."""
-        num = self.count_chapters() + 1
-        id_ = f"chapter{num:02d}"
+        if chapter_name is None:
+            num = self.count_chapters() + 1
+            id_ = f"chapter{num:02d}"
+        else:
+            id_ = chapter_name
         href = f"{id_}.xhtml"
         self.add_item(href, id_, "application/xhtml+xml", content)
 
-    def add_image(self, content: Path) -> None:
+    def add_image(self, content: Path, **attrib: str) -> None:
         """Add an image to this book."""
         if not content.exists():
             msg = f"The image file does not exist: '{content}'"
@@ -109,7 +115,22 @@ class EpubBook:
         if media_type is None:
             msg = f"Unsupported image type: '{content.suffix}'"
             raise NotImplementedError(msg)
-        self.add_item(href, id_, media_type, content)
+        self.add_item(href, id_, media_type, content, **attrib)
+
+    def add_font(self, content: Path, **attrib: str) -> None:
+        """Add a font to this book."""
+        id_ = re.sub(r"\W+", "_", content.stem)
+        href = f"fonts/{content.name}"
+        media_type = {
+            ".otf": "application/vnd.ms-opentype",
+            ".ttf": "application/font-sfnt",
+            ".woff": "application/font-woff",
+            ".woff2": "application/font-woff2",
+        }.get(content.suffix.lower(), None)
+        if media_type is None:
+            msg = f"Unsupported font type: '{content.suffix}'"
+            raise NotImplementedError(msg)
+        self.add_item(href, id_, media_type, content, **attrib)
 
     def _lookup_metadata(
         self, qname: str
@@ -163,10 +184,11 @@ class EpubBook:
 class EpubWriter:
     """Write an EpubBook object to disk."""
 
-    def __init__(self, book: EpubBook, path: Path) -> None:
+    def __init__(self, book: EpubBook, path: Path, cover_image: str) -> None:
         """Write an epub file from an EpubBook object."""
         self.book = book
         self.path = path
+        self.cover_image = cover_image
 
     def _write_mimetype(self) -> None:
         path = self.path / "mimetype"
@@ -195,7 +217,13 @@ class EpubWriter:
     def _get_opf_spine(self) -> EtreeElement:
         """Get the spine element for package.opf."""
         spine = etree.Element("spine")
-        _ = etree.SubElement(spine, "itemref", attrib={"idref": "nav", "linear": "no"})
+        _ = etree.SubElement(
+            spine, "itemref", attrib={"idref": "cover", "linear": "yes"}
+        )
+        _ = etree.SubElement(spine, "itemref", attrib={"idref": "titlepage"})
+        _ = etree.SubElement(spine, "itemref", attrib={"idref": "copyright"})
+        _ = etree.SubElement(spine, "itemref", attrib={"idref": "dedication"})
+        _ = etree.SubElement(spine, "itemref", attrib={"idref": "nav", "linear": "yes"})
         for chapter, _ in self.book.iter_chapters():
             _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
         return spine
@@ -203,6 +231,9 @@ class EpubWriter:
     def _pack_manifest(self) -> None:
         """Write or copy all manifest items to disk."""
         for attrib, content in self.book.manifest:
+            if isinstance(content, Path) and self.path in content.parents:
+                # will be written into the epub by EpubWriter
+                continue
             path = self.path / "OEBPS" / attrib["href"]
             match content:
                 case bytes():
@@ -247,6 +278,27 @@ class EpubWriter:
         _ = etree.SubElement(rootfiles, "rootfile", attrib)
         _write_elem(root, path)
 
+    def _write_cover_xhtml(self, cover_image: str) -> None:
+        """Write the cover xhtml file."""
+        root = etree.Element(
+            "html", nsmap={None: NSMAP["xhtml"], "epub": NSMAP["epub"]}
+        )
+        head = etree.SubElement(root, "head")
+        title = etree.SubElement(head, "title")
+        title.text = "Cover"
+        body = etree.SubElement(root, "body")
+        div = etree.SubElement(body, "div", attrib={clark("epub:type"): "cover"})
+        _ = etree.SubElement(
+            div,
+            "img",
+            attrib={
+                "src": f"images/{cover_image}",
+                "alt": f"Cover image for {self.book.get_metadata('dc:title')[0][0]}",
+                # 'id': 'cover-image'
+            },
+        )
+        _write_elem(root, self.path / "OEBPS" / "cover.xhtml")
+
     def new_nav_xhtml(self) -> EtreeElement:
         """Write the navigation xhtml file."""
         root = etree.Element(
@@ -265,7 +317,7 @@ class EpubWriter:
         for chapter, elem in self.book.iter_chapters():
             li = etree.SubElement(ol, "li")
             a = etree.SubElement(li, "a", attrib={"href": chapter["href"]})
-            a.text = elem[0][0].text # head . title . text
+            a.text = elem[0][0].text  # head . title . text
         return root
 
     def write(self) -> None:
@@ -273,6 +325,7 @@ class EpubWriter:
         if self.path.exists():
             shutil.rmtree(self.path)
         self.path.mkdir(parents=True)
+        self._write_cover_xhtml(self.cover_image)
         self._pack_manifest()
         self._write_mimetype()
         self._write_package_opf()
@@ -280,23 +333,68 @@ class EpubWriter:
 
         archive = self.path.with_suffix(".epub")
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipf:
+            # mimetype must be the first file and must not be compressed
+            mimetype = self.path / "mimetype"
+            zipf.write(mimetype, arcname="mimetype", compress_type=zipfile.ZIP_STORED)
             for item in self.path.rglob("*"):
+                if item == mimetype or item.is_dir():
+                    continue
                 archive_name = item.relative_to(self.path)
                 zipf.write(item, arcname=archive_name)
+
+# ===================================================================================
+#   Put together the Make Rules book
+# ===================================================================================
 
 
 book = EpubBook("Make Rules Without Making Enemies", "Shay Hill")
 
-html = Path.home() / "GitHub/Python/make_rules/output/generated_html/make_rules.html"
-for chapter in parse_chapters(html):
-    book.add_chapter(chapter)
+# HTML
 
-svgs = Path.home() / "GitHub/Python/make_rules/input/markdown/images"
-for svg in svgs.glob("*.svg"):
-    book.add_image(svg)
+for i, chapter in enumerate(parse_chapters(HTML)):
+    if i == 0:
+        # An extra title page that appears in printed books, but not ebooks.
+        continue
+    if i == 1:
+        book.add_chapter(chapter, "titlepage")
+    elif i == 2:
+        book.add_chapter(chapter, "copyright")
+    elif i == 3:
+        book.add_chapter(chapter, "dedication")
+    else:
+        book.add_chapter(chapter)
 
-writer = EpubWriter(book, Path("./make_rules"))
+# CSS
+
+book.add_item( "styles/main.css", "style", "text/css", CSS)
+
+# Fonts
+
+for font in FONTS.glob('*'):
+    book.add_font(font)
+
+# Images
+
+for img in IMAGES.glob("*.svg"):
+    if "cover" in img.stem:
+        book.add_image(img, properties="cover-image")
+        continue
+    book.add_image(img)
+
+for img in IMAGES.glob("*.png"):
+    if "cover" in img.stem:
+        book.add_image(img, properties="cover-image")
+        continue
+    book.add_image(img)
+
+writer = EpubWriter(book, Path("./make_rules"), COVER_IMAGE.name)
 nav = writer.new_nav_xhtml()
 book.add_item("nav.xhtml", "nav", "application/xhtml+xml", nav, properties="nav")
+book.add_item(
+    "cover.xhtml",
+    "cover",
+    "application/xhtml+xml",
+    Path("./make_rules/OEBPS/cover.xhtml"),
+)
 
 writer.write()
