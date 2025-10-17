@@ -25,13 +25,25 @@ font-family:'Stix';
 font-weight: bold;
 font-style: italic;
 src:url(../fonts/STIXGeneralBolIta.otf);
-}
+} 
 
+/* img.coin-flip { */
+/*   width: 100%; */
+/* } */
+
+/* img.simple-fs { */
+/*   width: 80%; */
+/* } */
+
+/* img.formula { */
+/*   width: 90%; */
+/* } */
 
 body {
 font-size: 1em;
 line-height: 1.33em;
 font-family: 'Stix', serif;
+word-spacing: .1em;
 font-variant-numeric: oldstyle-nums;
 }
 
@@ -41,11 +53,11 @@ margin: 0;
 text-align: justify;
 }
 
-header + p:first-line {
-text-transform: lowercase !important;
-font-variant: small-caps;
-font-size: 1.1em;
-}
+/* header + p:first-line { */
+/* text-transform: lowercase !important; */
+/* font-variant: small-caps; */
+/* font-size: 1.1em; */
+/* } */
 
 p + p {
 text-indent: 1.33em;
@@ -59,35 +71,35 @@ padding-left: 0em;
 padding-right: 0em;
 }
 
-.copyright-rw {
+.copyright {
 font-size: .8em;
 line-height: 1em;
 text-align: left;
 padding-top: 2em;
 }
 
-.copyright-rw p {
+.copyright p {
 margin-bottom: 1em;
 text-indent: 0;
 }
 
-.dedication-rw p {
+.dedication p {
 text-align: center;
 text-indent: 0;
+padding: 1em 2em 1em 2em;
 }
 
-.Dedication-rw {
-margin-top: 3em;
-}
+/* .Dedication-rw { */
+/* margin-top: 3em; */
+/* } */
 
-.leading-line-rw {
-height: 1.33em;
-}
+/* .leading-line-rw { */
+/* height: 1.33em; */
+/* } */
 
-.fp-rw {
-text-indent: 0;
-}
-
+/* .fp-rw { */
+/* text-indent: 0; */
+/* } */
 
 
 h1 {
@@ -113,34 +125,145 @@ font-weight: normal;
 letter-spacing: 3px;
 }
 
-.title-author-rw {
+.author-name {
 text-align: center;
 font-size: 1.5em;
 text-indent: 0;
 }
 
-.title-num-rw {
+.book-title {
 text-align: center;
-font-size: 1.5em;
+font-size: 4em;
 text-indent: 0;
 margin-top: 1em;
 margin-bottom: 1em;
 }
 
-.title-sub-rw {
+.book-subtitle {
 text-align: center;
-font-size: 1.5em;
+font-size: 3em;
 text-indent: 0;
 }
 
-.imprint-rw {
+.by {
 text-align: center;
+/* font-size: 1em; */
+text-indent: 0;
+margin-top: 1em;
+margin-bottom: 1em;
 }
+
+/* .imprint-rw { */
+/* text-align: center; */
+/* } */
 
 .extract-verse-rw {
 margin-top: 1.33em;
 margin-bottom: 1.33em;
 padding-left: 20pt;
+}
+
+blockquote {
+  margin-top: 1.33em;
+  margin-bottom: 1.33em;
+  border-top: 2px solid #EEE;
+  border-bottom: 2px solid #EEE;
+  padding: 6pt 0 6pt 0;
+}
+
+blockquote p {
+  text-indent: 0; /* Removes indentation */
+  margin: 0.25em 0; /* Adds vertical spacing between paragraphs */
+  padding: 0.2em 0; /* Optional: Adds slight padding for extra spacing */
+}
+
+.about {
+  margin-top: 1.33em;
+  margin-bottom: 1.33em;
+  border-top: 2px solid #EEE;
+  border-bottom: 2px solid #EEE;
+  padding: 6pt 0 6pt 0;
+}
+
+img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+figcaption {
+  text-align: center; /* Centers the text horizontally */
+  font-style: italic; /* Adds a subtle, elegant touch */
+  font-size: 0.9em; /* Slightly smaller than default text */
+  color: #555; /* Muted color for contrast */
+  margin: 0.5em 0; /* Adds vertical spacing */
+  max-width: 80%; /* Prevents overly long captions from stretching */
+  margin-left: auto; /* Centers the figcaption block */
+  margin-right: auto;
+}
+
+code {
+  margin-top: 1.33em;
+  margin-bottom: 1.33em;
+  display: inline-block; /* Ensures code block is treated as a block for layout */
+  text-indent: 0; /* Explicitly removes indentation */
+  font-family: 'Courier New', Courier, monospace; /* Monospaced font */
+  white-space: pre-wrap; /* Preserves whitespace and wraps text */
+  margin: 0; /* Removes any inherited margins */
+}
+
+p.idea {
+  font-style: italic;
+  text-align: center;
+  margin-top: 1.33em;
+  margin-bottom: 1.33em;
+  padding: 6pt 0 6pt 0;
+  font-size: 1.25em;
+}
+
+p.idea + p {
+  text-indent: 0em;
+}
+
+/* .offerings { */
+/*   margin-top: 1.33em; */
+/*   margin-bottom: 1.33em; */
+/*   padding: 6pt 0 6pt 0; */
+/* } */
+
+div.good-block {
+  border-left-style: solid;
+  background-color: #f5f5f5; /* Light gray background for contrast */
+  margin: 0.5em 0;
+  padding: .2em 0;
+}
+
+.good-block p {
+  margin: 0.5em 1em; /* Adds spacing around paragraphs */
+  padding: 0.2em 0; /* Optional: Adds slight padding for extra spacing */
+}
+
+/* Bad examples: Dashed border */
+div.bad-block {
+  border-left-style: dashed;
+  background-color: #f5f5f5; /* Light gray background for contrast */
+  text-indent: .2em;
+  margin: 0.5em 0;
+  padding: 0.2em 0;
+}
+
+.bad-block p, h1, h2, h3, h4, h5, h6 {
+  margin: 0.5em 1em; /* Adds spacing around paragraphs */
+  padding: 0.2em 0; /* Optional: Adds slight padding for extra spacing */
+}
+
+p.offerings {
+  font-weight: bold;
+  text-align: center;
+  margin-top: 1.33em;
+  margin-bottom: 1.33em;
+  padding: 6pt 0 6pt 0;
 }
 
 .extract-rw {
@@ -212,13 +335,13 @@ color: black !important;
 
 #toc ol {
 list-style-type: none;
-margin: 0 0 0 2em;
+margin: 0 0 0 1em;
 padding: 0 0 0 0;
 }
 
 #toc ol ol {
 list-style-type: none;
-margin: 0 0 0 1em;
+margin: 0 0 0 0em;
 padding: 0 0 0 0;
 }
 
@@ -264,18 +387,15 @@ color: black;
 }
 
 
-
-
-
 .center {
 text-align: center;
 text-indent: 0;
 }
 
-img {
-max-width: 100%;
-max-height: 100%;
-}
+/* img { */
+/* max-width: 100%; */
+/* max-height: 100%; */
+/* } */
 
 
 
@@ -371,4 +491,24 @@ p { font-family: sans-serif; }
 
 }
 
+/* ----------------------------------------------------------------------------            
+ * eBook CSS to Fix Bullet Point Font Size Issues
+---------------------------------------------------------------------------- */
 
+
+ul {
+    font-size: 1em !important;
+    line-height: normal;
+}
+
+ul li {
+    font-size: inherit !important;
+}
+
+ol {
+    font-size: 1em !important;
+}
+
+body ul {
+    font-size: 100% !important;
+}

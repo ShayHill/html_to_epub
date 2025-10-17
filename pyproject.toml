@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 dependencies = [
     "beautifulsoup4>=4.14.2",
     "lxml>=6.0.2",
+    "svg-ultralight>=0.50.1",
     "types-lxml>=2025.8.25",
 ]
 

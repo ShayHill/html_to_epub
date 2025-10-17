@@ -54,8 +54,8 @@ def new_chapter(html_title: Tag) -> EtreeElement:
     )
     head = etree.SubElement(root, "head")
     title = etree.SubElement(head, "title")
-    if html_title.name == 'div':
-        title.text = html_title.attrs.get('class')[0]
+    if html_title.name == "div":
+        title.text = html_title.attrs.get("class")[0]
     else:
         title.text = html_title.text
     _ = etree.SubElement(
@@ -92,6 +92,23 @@ def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
         if elem.name == "div" and elem.attrs.get("role") == "doc-endnotes":
             yield etree.fromstring(str(elem))
             continue
+        imgs = elem.find_all("figure") or ()
+        if img_elem := elem.find("img"):
+            img_alt = img_elem.get("alt", "")
+            if img_alt.startswith("coin_flip"):
+                class_ = img_elem.get("class", [])
+                class_.append("coin-flip")
+                img_elem["class"] = class_
+            elif img_alt.startswith("simple_fs"):
+                class_ = img_elem.get("class", [])
+                class_.append("simple-fs")
+                img_elem["class"] = class_
+            elif img_alt.startswith("chances") or img_alt.startswith("average-diefer"):
+                class_ = img_elem.get("class", [])
+                class_.append("formula")
+                img_elem["class"] = class_
+            else:
+                print(img_alt)
 
         do_new_chapter = False
         if elem.name == "h1":
@@ -111,14 +128,14 @@ def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
             chapter = new_chapter(elem)
             yield chapter
             chapter = etree.SubElement(chapter, "body")
-            if elem.attrs.get('class') == ['dedication']:
+            if elem.attrs.get("class") == ["dedication"]:
                 heading = etree.SubElement(chapter, "h2")
                 heading.text = "Dedication"
             chapter.append(etree.fromstring(str(elem)))
         elif chapter is not None:
             if chapter_num and elem.name == "h2":
                 # ensure anchor name is unique
-                anchor = elem.get("id") or 'sec'
+                anchor = elem.get("id") or "sec"
                 while anchor in anchor_names:
                     anchor = f"ch{chapter_num}_{anchor}"
                 anchor_names.add(anchor)

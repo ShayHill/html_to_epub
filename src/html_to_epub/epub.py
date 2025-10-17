@@ -8,6 +8,7 @@ import re
 import shutil
 import uuid
 import zipfile
+from html_to_epub.convert_images import pt_to_em
 from collections.abc import Iterator
 from pathlib import Path
 from typing import TypeAlias
@@ -59,6 +60,7 @@ class EpubBook:
         self.add_metadata("meta", md.modified, property="dcterms:modified")
         generator = f"{md.project} {md.version}"
         self.add_metadata("meta", None, name_="generator", content=generator)
+        self.add_metadata('meta', None, name_='cover', content='cover-image')
 
         self.manifest: list[tuple[dict[str, str], bytes | EtreeElement | Path]] = []
 
@@ -103,7 +105,7 @@ class EpubBook:
         if not content.exists():
             msg = f"The image file does not exist: '{content}'"
             raise FileNotFoundError(msg)
-        id_ = content.stem
+        id_ = attrib.get('id', content.stem)
         href = f"images/{content.name}"
         media_type = {
             ".jpg": "image/jpeg",
@@ -228,7 +230,7 @@ class EpubWriter:
             _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
         return spine
 
-    def _pack_manifest(self) -> None:
+    def _load_manifest_items(self) -> None:
         """Write or copy all manifest items to disk."""
         for attrib, content in self.book.manifest:
             if isinstance(content, Path) and self.path in content.parents:
@@ -242,7 +244,10 @@ class EpubWriter:
                     _write_elem(content, path)
                 case Path():
                     path.parent.mkdir(exist_ok=True, parents=True)
-                    _ = shutil.copy2(content, path)
+                    if path.suffix == '.svg':
+                        _ = pt_to_em(content, path)
+                    else:
+                        _ = shutil.copy2(content, path)
                 case _:
                     msg = f"Unsupported content type: {type(content)}"
                     raise ValueError(msg)
@@ -338,7 +343,7 @@ class EpubWriter:
             shutil.rmtree(self.path)
         self.path.mkdir(parents=True)
         self._write_cover_xhtml(self.cover_image)
-        self._pack_manifest()
+        self._load_manifest_items()
         self._write_mimetype()
         self._write_package_opf()
         self._write_container_xml()
@@ -396,7 +401,7 @@ for img in IMAGES.glob("*.svg"):
 
 for img in IMAGES.glob("*.png"):
     if "cover" in img.stem:
-        book.add_image(img, properties="cover-image")
+        book.add_image(img, **{'id': 'cover-image'}, properties="cover-image")
         continue
     book.add_image(img)
 

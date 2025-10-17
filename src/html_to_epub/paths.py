@@ -18,10 +18,10 @@ for dir in (INPUT_DIR, OUTPUT_DIR):
 #   Identify input files that must exist for the project to run
 # ===================================================================================
 
-_MAKE_RULES = Path.home() / "GitHub/Python/make_rules"
+MAKE_RULES = Path.home() / "GitHub/Python/make_rules"
 
-HTML = _MAKE_RULES / "output/generated_html/make_rules.html"
-IMAGES = _MAKE_RULES / "input/markdown/images"
+HTML = MAKE_RULES / "output/generated_html/make_rules.html"
+IMAGES = MAKE_RULES / "input/markdown/images_epub"
 COVER_IMAGE = IMAGES / "horse_cover_epub.png"
 CSS = INPUT_DIR / "main.css"
 FONTS = INPUT_DIR / "fonts"
