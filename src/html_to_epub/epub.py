@@ -12,7 +12,7 @@ from html_to_epub.convert_images import pt_to_em
 from collections.abc import Iterator
 from pathlib import Path
 from typing import TypeAlias
-from html_to_epub.paths import HTML, COVER_IMAGE, CSS, IMAGES, FONTS
+from html_to_epub.paths import HTML, COVER_IMAGE, CSS, IMAGES, FONTS, PROJECT_ROOT
 
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
@@ -20,6 +20,33 @@ from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivate
 from html_to_epub.epub_namespace import NSMAP, clark
 from html_to_epub.metadata import load_metadata
 from html_to_epub.parse_chapters import parse_chapters
+import dataclasses
+
+
+@dataclasses.dataclass
+class BookParams:
+    title: str
+    author: str
+    cover: str
+    stub: Path
+    source_images: Path
+    source_css: Path
+    source_html: Path
+    cover_width: int
+    image_width: int
+
+
+mr_kobo = BookParams(
+    "Make Rules Without Making Enemies",
+    "Shay Hill",
+    COVER_IMAGE.stem,
+    PROJECT_ROOT / "make_rules_kobo",
+    IMAGES,
+    CSS,
+    HTML,
+    1400,
+    1200,
+)
 
 
 def _write_elem(elem: EtreeElement, path: Path) -> None:
@@ -60,7 +87,7 @@ class EpubBook:
         self.add_metadata("meta", md.modified, property="dcterms:modified")
         generator = f"{md.project} {md.version}"
         self.add_metadata("meta", None, name_="generator", content=generator)
-        self.add_metadata('meta', None, name_='cover', content='cover-image')
+        self.add_metadata("meta", None, name_="cover", content="cover-image")
 
         self.manifest: list[tuple[dict[str, str], bytes | EtreeElement | Path]] = []
 
@@ -102,10 +129,10 @@ class EpubBook:
 
     def add_image(self, content: Path, **attrib: str) -> None:
         """Add an image to this book."""
-        if not content.exists():
-            msg = f"The image file does not exist: '{content}'"
-            raise FileNotFoundError(msg)
-        id_ = attrib.get('id', content.stem)
+        # if not content.exists():
+        #     msg = f"The image file does not exist: '{content}'"
+        #     raise FileNotFoundError(msg)
+        id_ = attrib.get("id", content.stem)
         href = f"images/{content.name}"
         media_type = {
             ".jpg": "image/jpeg",
@@ -220,12 +247,12 @@ class EpubWriter:
         """Get the spine element for package.opf."""
         spine = etree.Element("spine")
         _ = etree.SubElement(
-            spine, "itemref", attrib={"idref": "cover", "linear": "yes"}
+            spine, "itemref", attrib={"idref": "cover", "linear": "no"}
         )
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "titlepage"})
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "copyright"})
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "dedication"})
-        _ = etree.SubElement(spine, "itemref", attrib={"idref": "nav", "linear": "yes"})
+        _ = etree.SubElement(spine, "itemref", attrib={"idref": "nav", "linear": "no"})
         for chapter, _ in self.book.iter_chapters():
             _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
         return spine
@@ -244,10 +271,16 @@ class EpubWriter:
                     _write_elem(content, path)
                 case Path():
                     path.parent.mkdir(exist_ok=True, parents=True)
-                    if path.suffix == '.svg':
-                        _ = pt_to_em(content, path)
-                    else:
+                    if content.exists():
                         _ = shutil.copy2(content, path)
+                    elif (
+                        content.suffix == ".png"
+                        and content.with_suffix(".svg").exists()
+                    ):
+                        _ = pt_to_em(self.book, content.with_suffix(".svg"), path)
+                    else:
+                        msg = f"File does not exist: {content}"
+                        raise FileNotFoundError(msg)
                 case _:
                     msg = f"Unsupported content type: {type(content)}"
                     raise ValueError(msg)
@@ -366,6 +399,23 @@ class EpubWriter:
 
 
 book = EpubBook("Make Rules Without Making Enemies", "Shay Hill")
+book.cover = COVER_IMAGE.stem
+book.dir = PROJECT_ROOT / "make_rules_epub"
+book.image_width = 1200
+book.cover_width = 1400
+
+
+def add_images(book: EpubBook) -> None:
+    """Add images to the book."""
+    for img in IMAGES.iterdir():
+        path = img.with_suffix(".png") if img.suffix == ".svg" else img
+        if img.stem == book.cover:
+            book.add_image(path, properties="cover-image")
+        else:
+            book.add_image(path)
+
+
+add_images(book)
 
 # HTML
 
@@ -391,19 +441,6 @@ book.add_item("styles/main.css", "style", "text/css", CSS)
 for font in FONTS.glob("*"):
     book.add_font(font)
 
-# Images
-
-for img in IMAGES.glob("*.svg"):
-    if "cover" in img.stem:
-        book.add_image(img, properties="cover-image")
-        continue
-    book.add_image(img)
-
-for img in IMAGES.glob("*.png"):
-    if "cover" in img.stem:
-        book.add_image(img, **{'id': 'cover-image'}, properties="cover-image")
-        continue
-    book.add_image(img)
 
 writer = EpubWriter(book, Path("./make_rules"), COVER_IMAGE.name)
 nav = writer.new_nav_xhtml()

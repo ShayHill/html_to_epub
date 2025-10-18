@@ -26,5 +26,5 @@ COVER_IMAGE = IMAGES / "horse_cover_epub.png"
 CSS = INPUT_DIR / "main.css"
 FONTS = INPUT_DIR / "fonts"
 
-for source_file in (HTML, IMAGES, COVER_IMAGE, CSS, FONTS):
+for source_file in (HTML, IMAGES, CSS, FONTS):
     assert source_file.exists(), f"Required file not found: {source_file}"

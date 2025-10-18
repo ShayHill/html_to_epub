@@ -95,20 +95,8 @@ def _parse_chapters(input_html: Path) -> Iterator[EtreeElement]:
         imgs = elem.find_all("figure") or ()
         if img_elem := elem.find("img"):
             img_alt = img_elem.get("alt", "")
-            if img_alt.startswith("coin_flip"):
-                class_ = img_elem.get("class", [])
-                class_.append("coin-flip")
-                img_elem["class"] = class_
-            elif img_alt.startswith("simple_fs"):
-                class_ = img_elem.get("class", [])
-                class_.append("simple-fs")
-                img_elem["class"] = class_
-            elif img_alt.startswith("chances") or img_alt.startswith("average-diefer"):
-                class_ = img_elem.get("class", [])
-                class_.append("formula")
-                img_elem["class"] = class_
-            else:
-                print(img_alt)
+            img_src = img_elem.get("src", "")
+            img_elem.attrs['src'] = img_src[:-4] + '.png'
 
         do_new_chapter = False
         if elem.name == "h1":

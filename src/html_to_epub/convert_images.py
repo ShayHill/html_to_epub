@@ -5,6 +5,7 @@ This involves changing widths from pt to em.
 :author: Shay Hill
 :created: 2025-10-16
 """
+import copy
 
 import svg_ultralight as su
 from html_to_epub.paths import IMAGES
@@ -12,76 +13,23 @@ from pathlib import Path
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from html_to_epub.epub import EpubBook
+
 IMAGES = Path.home() / r"GitHub/Python/svg_drawings/apps/make-rules-book/output"
 
+INKSCAPE = str(Path(r"C:\Program Files\Inkscape\bin\inkscape"))
 
-# Assuming a 12pt font size for the print book, ems will be calculated as pt / 12.
-_PT_TO_EM = 12.0
+def replace_color(blem: su.BoundElement, old: str, new: str) -> None:
+    """Replace a color everywhere it occurs in an svg element."""
+    for elem in blem.elem.xpath(f"//*[@fill='{old}']"):
+        elem.set("fill", new)
+    for elem in blem.elem.xpath(f"//*[@stroke='{old}']"):
+        elem.set("stroke", new)
 
-
-class RootDims:
-    """Dimensions of an svg root element."""
-
-    def __init__(self, root: EtreeElement) -> None:
-        """Initialize with an svg root element."""
-        self.root = root
-
-    @property
-    def bbox(self) -> su.BoundingBox:
-        """Return the bounding box of the svg root element."""
-        view_box = self.root.get("viewBox")
-        if view_box is None:
-            msg = "No viewBox attribute in svg root element."
-            raise ValueError(msg)
-        x, y, w, h = map(float, view_box.split())
-        return su.BoundingBox(x, y, w, h)
-
-    @property
-    def input_w(self) -> tuple[float, str | None]:
-        """Return the input width and its unit."""
-        width = self.root.get("width")
-        if width is None or width[-2:] != "pt":
-            return (self.bbox.width, None)
-        return (float(width[:-2]), width[-2:])
-
-    @property
-    def input_h(self) -> tuple[float, str | None]:
-        """Return the input height and its unit."""
-        height = self.root.get("height")
-        if height is None or height[-2:] != "pt":
-            return (self.bbox.height, None)
-        return (float(height[:-2]), height[-2:])
-
-    @property
-    def em_w(self) -> str:
-        """Return the width in em."""
-        value, unit = self.input_w
-        if unit is None:
-            msg = "No provision for units other than 'pt'"
-            raise NotImplementedError(msg)
-        if unit == "pt":
-            return f"{su.format_number(value)}em"
-        msg = f'No provision for units other than "pt" in width: {unit}'
-        raise NotImplementedError(msg)
-
-    @property
-    def em_h(self) -> str:
-        """Return the height in em."""
-        value, unit = self.input_h
-        if unit is None:
-            msg = "No provision for units other than 'pt'"
-            raise NotImplementedError(msg)
-        if unit == "pt":
-            return f"{su.format_number(value)}em"
-        msg = f'No provision for units other than "pt" in height: {unit}'
-        raise NotImplementedError(msg)
-
-
-wide_img = 270 * _PT_TO_EM
-thin_img = 186 * _PT_TO_EM
-
-
-def pt_to_em(path: Path, output: Path) -> Path:
+def pt_to_em(book, path: Path, output: Path) -> Path:
     """Convert pt to em.
 
     The original images were (in some cases, cleverly) sized with width and height
@@ -97,23 +45,44 @@ def pt_to_em(path: Path, output: Path) -> Path:
 
     Fix all of these.
     """
-    root = etree.parse(path).getroot()
-
-    dims = RootDims(root)
-    value_w, unit_w = dims.input_w
-    _, unit_h = dims.input_h
-
-    if not unit_w == unit_h == 'pt':
-        msg = f"Units other than 'pt' not supported: {unit_w}, {unit_h}"
-        raise NotImplementedError(msg)
-
-    print_width=  f"{su.format_number(value_w * _PT_TO_EM)}em"
-
     blem = su.parse(path)
-    blem.width = value_w
-    root = su.new_svg_root_around_bounds(blem, print_width = print_width)
+
+    # forget it, let's just convert to png
+    if path.stem == book.cover:
+        blem.width = book.cover_width
+    else:
+        blem.width = book.image_width
+
+
+    # ===============================================================================
+    #   per-image kludges
+    # ===============================================================================
+
+    if 'fish' in path.stem:
+        for elem in blem.elem.xpath(f"//*[@style='fill: #ffc740; stroke: #ffc740']"):
+            elem.set('style', 'fill: #eeeeee; stroke: #eeeeee')
+    if 'trend' in path.stem:
+        replace_color(blem, "#ff6666", "#444444")
+        replace_color(blem, "#01b8aa", "#bbbbbb")
+    if path.stem in ('coin_flips_abs', 'coin_flips_raw'):
+        # find the red line
+        tline = blem.elem.xpath("//*[@stroke='red']")[0]
+        dashed = copy.deepcopy(tline)
+        tline.getparent().append(dashed)
+        tline.set('stroke', '#333333')
+        tline.set('stroke-width', '4')
+        dashed.set('stroke', '#ffffff')
+        dashed.set("stroke-dasharray", "10,3")
+        dashed.set('stroke-width', '2')
+
+
+    root = su.new_svg_root_around_bounds(blem)
     root.append(blem.elem)
-    return Path(su.write_svg (output, root))
+    as_svg = su.write_svg(output.with_suffix('.svg'), root)
+    as_png = Path(su.write_png_from_svg(INKSCAPE, as_svg))
+    Path(as_svg).unlink()
+    return as_png
+
 
 
 
