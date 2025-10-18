@@ -89,6 +89,23 @@ class EpubWriter:
             _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
         return spine
 
+    @property
+    def _converted_svgs_cache(self) -> Path:
+        cache = self.path.parent / f".{self.path.stem}_converted_svgs_cache"
+        cache.mkdir(exist_ok=True, parents=True)
+        return cache
+
+    def convert_svg_to_png(self, attrib: dict[str, str], path: Path) -> Path:
+        """Convert SVG images to PNG format for epub sanity."""
+        if path.suffix != ".svg":
+            return path
+        attrib['href'] = Path(attrib['href']).with_suffix('.png').as_posix()
+        attrib['media-type'] = 'image/png'
+        cached = (self._converted_svgs_cache / path.name).with_suffix(".png")
+        if cached.exists():
+            return cached
+        return pt_to_em(self.book, path.with_suffix(".svg"), cached)
+
     def _load_manifest_items(self) -> None:
         """Write or copy all manifest items to disk."""
         for attrib, content in self.book.manifest:
@@ -103,16 +120,9 @@ class EpubWriter:
                     _write_elem(content, path)
                 case Path():
                     path.parent.mkdir(exist_ok=True, parents=True)
-                    if content.exists():
-                        _ = shutil.copy2(content, path)
-                    elif (
-                        content.suffix == ".png"
-                        and content.with_suffix(".svg").exists()
-                    ):
-                        _ = pt_to_em(self.book, content.with_suffix(".svg"), path)
-                    else:
-                        msg = f"File does not exist: {content}"
-                        raise FileNotFoundError(msg)
+                    content = self.convert_svg_to_png(attrib, content)
+                    path = self.path / "OEBPS" / attrib["href"]
+                    _ = shutil.copy2(content, path)
                 case _:
                     msg = f"Unsupported content type: {type(content)}"
                     raise ValueError(msg)
@@ -244,9 +254,9 @@ def add_images(book: EpubBook) -> None:
     for img in IMAGES.iterdir():
         path = img.with_suffix(".png") if img.suffix == ".svg" else img
         if img.stem == book.cover:
-            book.add_path(path, properties="cover-image")
+            book.add_path(img, properties="cover-image")
         else:
-            book.add_path(path)
+            book.add_path(img)
 
 
 add_images(book)

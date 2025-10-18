@@ -75,7 +75,6 @@ def pt_to_em(book, path: Path, output: Path) -> Path:
         dashed.set("stroke-dasharray", "10,3")
         dashed.set('stroke-width', '2')
 
-
     root = su.new_svg_root_around_bounds(blem)
     root.append(blem.elem)
     as_svg = su.write_svg(output.with_suffix('.svg'), root)
