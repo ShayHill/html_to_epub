@@ -22,31 +22,7 @@ from html_to_epub.metadata import load_metadata
 from html_to_epub.parse_chapters import parse_chapters
 import dataclasses
 
-
-@dataclasses.dataclass
-class BookParams:
-    title: str
-    author: str
-    cover: str
-    stub: Path
-    source_images: Path
-    source_css: Path
-    source_html: Path
-    cover_width: int
-    image_width: int
-
-
-mr_kobo = BookParams(
-    "Make Rules Without Making Enemies",
-    "Shay Hill",
-    COVER_IMAGE.stem,
-    PROJECT_ROOT / "make_rules_kobo",
-    IMAGES,
-    CSS,
-    HTML,
-    1400,
-    1200,
-)
+from html_to_epub.type_epub_book import EpubBook 
 
 
 def _write_elem(elem: EtreeElement, path: Path) -> None:
@@ -64,150 +40,6 @@ def _write_elem(elem: EtreeElement, path: Path) -> None:
 
 Metadatum: TypeAlias = tuple[str | None, dict[str, str] | None]
 Metadata: TypeAlias = dict[str, list[Metadatum]]
-
-
-class EpubBook:
-    """An in-memory representation of an epub book."""
-
-    def __init__(
-        self, title: str, author: str, lang: str = "en", identifier: str | None = None
-    ) -> None:
-        """Itialize an EpubBook object."""
-        md = load_metadata()
-        if identifier is None:
-            identifier = str(uuid.uuid5(uuid.NAMESPACE_DNS, str(md)))
-
-        self.metadata: Metadata = {}
-        self.add_author(author, role="author", uid="creator")
-        self.add_metadata("dc:title", title)
-        self.set_metadata("dc:identifier", identifier, id_="id")
-        self.set_metadata("dc:language", lang)
-        # inferred metadata
-        self.add_metadata("meta", md.created, property="dcterms:created")
-        self.add_metadata("meta", md.modified, property="dcterms:modified")
-        generator = f"{md.project} {md.version}"
-        self.add_metadata("meta", None, name_="generator", content=generator)
-        self.add_metadata("meta", None, name_="cover", content="cover-image")
-
-        self.manifest: list[tuple[dict[str, str], bytes | EtreeElement | Path]] = []
-
-    def add_item(
-        self,
-        href: str,
-        id_: str,
-        media_type: str,
-        content: bytes | EtreeElement | Path,
-        **attrib: str,
-    ) -> None:
-        """Add an item to the manifest and write the content to disk."""
-        item = {"href": href, "id": id_, "media-type": media_type, **attrib}
-        self.manifest.append((item, content))
-
-    def iter_chapters(
-        self,
-    ) -> Iterator[tuple[dict[str, str], bytes | EtreeElement | Path]]:
-        """Iterate over the chapters in this book."""
-        for item in self.manifest:
-            if item[0]["id"].startswith("chapter"):
-                yield item
-
-    def count_chapters(self) -> int:
-        """Count the number of chapters in this book."""
-        return sum(1 for _ in self.iter_chapters())
-
-    def add_chapter(
-        self, content: EtreeElement, chapter_name: str | None = None
-    ) -> None:
-        """Add a chapter to this book."""
-        if chapter_name is None:
-            num = self.count_chapters() + 1
-            id_ = f"chapter{num:02d}"
-        else:
-            id_ = chapter_name
-        href = f"{id_}.xhtml"
-        self.add_item(href, id_, "application/xhtml+xml", content)
-
-    def add_image(self, content: Path, **attrib: str) -> None:
-        """Add an image to this book."""
-        # if not content.exists():
-        #     msg = f"The image file does not exist: '{content}'"
-        #     raise FileNotFoundError(msg)
-        id_ = attrib.get("id", content.stem)
-        href = f"images/{content.name}"
-        media_type = {
-            ".jpg": "image/jpeg",
-            ".jpeg": "image/jpeg",
-            ".png": "image/png",
-            ".gif": "image/gif",
-            ".svg": "image/svg+xml",
-        }.get(content.suffix.lower(), None)
-        if media_type is None:
-            msg = f"Unsupported image type: '{content.suffix}'"
-            raise NotImplementedError(msg)
-        self.add_item(href, id_, media_type, content, **attrib)
-
-    def add_font(self, content: Path, **attrib: str) -> None:
-        """Add a font to this book."""
-        id_ = re.sub(r"\W+", "_", content.stem)
-        href = f"fonts/{content.name}"
-        media_type = {
-            ".otf": "application/vnd.ms-opentype",
-            ".ttf": "application/font-sfnt",
-            ".woff": "application/font-woff",
-            ".woff2": "application/font-woff2",
-        }.get(content.suffix.lower(), None)
-        if media_type is None:
-            msg = f"Unsupported font type: '{content.suffix}'"
-            raise NotImplementedError(msg)
-        self.add_item(href, id_, media_type, content, **attrib)
-
-    def _lookup_metadata(
-        self, qname: str
-    ) -> list[tuple[str | None, dict[str, str] | None]]:
-        """Lookup self.metadata[namespace][name], creating any missing vals."""
-        return self.metadata.setdefault(qname, [])
-
-    def add_metadata(self, qname: str, value: str | None, **attrib: str) -> None:
-        """Append a value to self.metadata[namespace][name]."""
-        attrib = {k.rstrip("_"): v for k, v in attrib.items()}
-        self.metadata.setdefault(qname, []).append((value, attrib))
-
-    def set_metadata(self, qname: str, value: str | None, **attrib: str) -> None:
-        """Set the value of self.metadata[namespace][name][:]."""
-        attrib = {k.rstrip("_"): v for k, v in attrib.items()}
-        self.metadata.setdefault(qname, [])[:] = [(value, attrib)]
-
-    def get_metadata(self, qname: str) -> list[Metadatum]:
-        """Get the value of self.metadata[namespace][name]."""
-        return self.metadata.get(qname, [])
-
-    def add_author(
-        self,
-        author: str,
-        file_as: str | None = None,
-        role: str | None = None,
-        uid: str = "creator",
-    ) -> None:
-        """Add author for this document.
-
-        <dc:creator **attrib>author</dc:creator>
-        <meta **attrib>value</meta>
-        """
-        self.add_metadata("dc:creator", author, id_=uid)
-        if file_as:
-            attrib = {
-                "refines": "#" + uid,
-                "property": "file-as",
-                "scheme": "marc:relators",
-            }
-            self.add_metadata("meta", file_as, **attrib)
-        if role:
-            attrib = {
-                "refines": "#" + uid,
-                "property": "role",
-                "scheme": "marc:relators",
-            }
-            self.add_metadata("meta", role, **attrib)
 
 
 class EpubWriter:
@@ -253,7 +85,7 @@ class EpubWriter:
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "copyright"})
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "dedication"})
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "nav", "linear": "no"})
-        for chapter, _ in self.book.iter_chapters():
+        for chapter, _ in self.book.iter_numbered_chapters():
             _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
         return spine
 
@@ -353,7 +185,7 @@ class EpubWriter:
         h1.text = "Table of Contents"
         ol = etree.SubElement(nav, "ol")
 
-        for chapter, elem in self.book.iter_chapters():
+        for chapter, elem in self.book.iter_numbered_chapters():
             assert isinstance(elem, EtreeElement), "expected EtreeElement"
             li = etree.SubElement(ol, "li", attrib={"class": "toc-level-1"})
             a = etree.SubElement(li, "a", attrib={"href": chapter["href"]})
@@ -398,21 +230,23 @@ class EpubWriter:
 # ===================================================================================
 
 
-book = EpubBook("Make Rules Without Making Enemies", "Shay Hill")
-book.cover = COVER_IMAGE.stem
-book.dir = PROJECT_ROOT / "make_rules_epub"
-book.image_width = 1200
-book.cover_width = 1400
-
+book = EpubBook(
+    "Make Rules Without Making Enemies",
+    "Shay Hill",
+    COVER_IMAGE.stem,
+    [IMAGES, CSS, FONTS],
+    1400,
+    1200,
+)
 
 def add_images(book: EpubBook) -> None:
     """Add images to the book."""
     for img in IMAGES.iterdir():
         path = img.with_suffix(".png") if img.suffix == ".svg" else img
         if img.stem == book.cover:
-            book.add_image(path, properties="cover-image")
+            book.add_path(path, properties="cover-image")
         else:
-            book.add_image(path)
+            book.add_path(path)
 
 
 add_images(book)
@@ -434,22 +268,22 @@ for i, chapter in enumerate(parse_chapters(HTML)):
 
 # CSS
 
-book.add_item("styles/main.css", "style", "text/css", CSS)
+book.add_item(CSS, "styles/main.css", "style", "text/css")
 
 # Fonts
 
 for font in FONTS.glob("*"):
-    book.add_font(font)
+    book.add_path(font)
 
 
 writer = EpubWriter(book, Path("./make_rules"), COVER_IMAGE.name)
 nav = writer.new_nav_xhtml()
-book.add_item("nav.xhtml", "nav", "application/xhtml+xml", nav, properties="nav")
+book.add_item(nav, "nav.xhtml", "nav", "application/xhtml+xml", properties="nav")
 book.add_item(
+    Path("./make_rules/OEBPS/cover.xhtml"),
     "cover.xhtml",
     "cover",
     "application/xhtml+xml",
-    Path("./make_rules/OEBPS/cover.xhtml"),
 )
 
 writer.write()
