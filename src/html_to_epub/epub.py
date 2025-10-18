@@ -8,7 +8,7 @@ import re
 import shutil
 import uuid
 import zipfile
-from html_to_epub.convert_images import pt_to_em
+from html_to_epub.convert_images import svg_to_png
 from collections.abc import Iterator
 from pathlib import Path
 from typing import TypeAlias
@@ -36,10 +36,6 @@ def _write_elem(elem: EtreeElement, path: Path) -> None:
         elem, encoding="utf-8", xml_declaration=True, pretty_print=True
     )
     _ = path.write_bytes(as_str)
-
-
-Metadatum: TypeAlias = tuple[str | None, dict[str, str] | None]
-Metadata: TypeAlias = dict[str, list[Metadatum]]
 
 
 class EpubWriter:
@@ -95,7 +91,7 @@ class EpubWriter:
         cache.mkdir(exist_ok=True, parents=True)
         return cache
 
-    def convert_svg_to_png(self, attrib: dict[str, str], path: Path) -> Path:
+    def _convert_svg_to_png(self, attrib: dict[str, str], path: Path) -> Path:
         """Convert SVG images to PNG format for epub sanity."""
         if path.suffix != ".svg":
             return path
@@ -104,7 +100,9 @@ class EpubWriter:
         cached = (self._converted_svgs_cache / path.name).with_suffix(".png")
         if cached.exists():
             return cached
-        return pt_to_em(self.book, path.with_suffix(".svg"), cached)
+        if path.stem == self.book.cover:
+            return svg_to_png(path, cached, self.book.cover_width)
+        return svg_to_png(path, cached, self.book.image_width)
 
     def _load_manifest_items(self) -> None:
         """Write or copy all manifest items to disk."""
@@ -120,7 +118,7 @@ class EpubWriter:
                     _write_elem(content, path)
                 case Path():
                     path.parent.mkdir(exist_ok=True, parents=True)
-                    content = self.convert_svg_to_png(attrib, content)
+                    content = self._convert_svg_to_png(attrib, content)
                     path = self.path / "OEBPS" / attrib["href"]
                     _ = shutil.copy2(content, path)
                 case _:

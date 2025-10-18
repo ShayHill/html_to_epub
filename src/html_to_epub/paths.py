@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+INKSCAPE = str(Path(r"C:\Program Files\Inkscape\bin\inkscape"))
+
 PROJECT_ROOT = Path(__file__).parents[2]
 
 INPUT_DIR = PROJECT_ROOT / "input"
