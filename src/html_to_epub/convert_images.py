@@ -41,9 +41,21 @@ def svg_to_png(svg_path: Path, png_path: Path, width: float) -> Path:
     #   per-image kludges
     # ===============================================================================
 
+    if svg_path.stem == "city_die":
+        ns = {'svg': 'http://www.w3.org/2000/svg'}
+        for g in blem.elem.xpath('.//svg:g', namespaces=ns):
+            if g.get('fill') is None:
+                g.set('fill', '#999999')
+            else:
+                g.set('fill', '#000000')
     if "fish" in svg_path.stem:
-        for elem in blem.elem.xpath(f"//*[@style='fill: #ffc740; stroke: #ffc740']"):
-            elem.set("style", "fill: #eeeeee; stroke: #eeeeee")
+        # for elem in blem.elem.xpath(f"//*[@style='fill: #ffc740; stroke: #ffc740']"):
+        #     elem.set("style", "fill: #eeeeee; stroke: #eeeeee")
+        # make red bars dark
+        for elem in blem.elem.xpath(f"//*[@style='fill: #cf3805']"):
+            elem.set("style", "fill: #444444; stroke: #eeeeee; opacity: 0.9")
+        for elem in blem.elem.xpath(f"//*[@style='fill: #aec049; opacity: 0.8']"):
+            elem.set("style", "fill: #eeeeee; stroke: #444444; opacity: 0.9")
     if "trend" in svg_path.stem:
         _replace_color(blem, "#ff6666", "#444444")
         _replace_color(blem, "#01b8aa", "#bbbbbb")
@@ -57,6 +69,9 @@ def svg_to_png(svg_path: Path, png_path: Path, width: float) -> Path:
         dashed.set("stroke", "#ffffff")
         dashed.set("stroke-dasharray", "10,3")
         dashed.set("stroke-width", "2")
+    if svg_path.stem == "tiles_lose_less":
+        _replace_color(blem, "#008181", "#bbbbbb")
+        _replace_color(blem, "red", "#444444")
 
     root = su.new_svg_root_around_bounds(blem)
     root.append(blem.elem)

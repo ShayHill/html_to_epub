@@ -8,6 +8,7 @@ winget install 9PFSPMJKKQHT
 :author: Shay Hill
 :created: 2025-10-11
 """
+
 import itertools as it
 
 
@@ -61,7 +62,6 @@ def _get_elem_parents(
     return parents
 
 
-
 def new_chapter(html_title: EtreeElement) -> EtreeElement:
     """Create a new chapter element, inferring id from heading if present.
 
@@ -106,7 +106,7 @@ def _split_chapters(root: EtreeElement) -> Iterator[EtreeElement]:
 
     body = root.find("body")
     if body is None:
-        msg = 'Failed to parse root: no <body> element found.'
+        msg = "Failed to parse root: no <body> element found."
         raise ValueError(msg)
 
     for elem in body:
@@ -131,9 +131,9 @@ def _split_chapters(root: EtreeElement) -> Iterator[EtreeElement]:
             chapter = new_chapter(elem)
             yield chapter
             chapter = etree.SubElement(chapter, "body")
-            if elem.get("class") == "dedication":
-                heading = etree.SubElement(body, "h2")
-                heading.text = "Dedication"
+            # if elem.get("class") == "dedication":
+            #     heading = etree.SubElement(body, "h2")
+            #     heading.text = "Dedication"
         if chapter is not None:
             chapter.append(elem)
 
@@ -195,7 +195,7 @@ def reformat_endnotes(*endnotes: EtreeElement) -> EtreeElement:
     # combine all endnote backreferences into one div
     div = copy.deepcopy(endnotes[0])
     div.clear()
-    div.tag = 'div'
+    div.tag = "div"
 
     for link in backlinks:
         _, grandp = _get_elem_parents(link, limit=2)
@@ -248,6 +248,37 @@ def _add_required_endnote_attributes(root: EtreeElement) -> None:
             raise ValueError(msg)
 
 
+def _project_specific_kludges(root: EtreeElement) -> None:
+    """Change fill colors to fill shades when discussing images."""
+
+    # Remove the question-mark pie chart. It is in an img element inside a p element.
+    for p in root.findall(".//img[@src='images/city_one_of_five.svg']"):
+        parent, grandp = _get_elem_parents(p, limit=2)
+        grandp.remove(parent)
+
+    seen: set[str] = set()
+    replacements = [
+        ("The red line is the average", "The dashed line is the average"),
+        ("has a yellow area covering", "has a shaded area covering"),
+        ("outside the yellow area", "outside the shaded area"),
+        ("notice the red bars", "notice the dark bars"),
+        ("Those red bars are", "Those dark bars are"),
+        ("get a red outcome", "get a dark-bar outcome"),
+        ("raises the (red) bar", "raises the bar"),
+    ]
+    for p in root.findall(".//p"):
+        for old, new in replacements:
+            p_text = p.text or ""
+            if old in p_text:
+                seen.add(old)
+                p.text = p_text.replace(old, new)
+                print(p.text)
+    missed = seen - {old for old, _ in replacements}
+    if missed:
+        msg = f"Missed some replacements: {missed}"
+        raise ValueError(msg)
+
+
 def parse_chapters(input_html: Path) -> list[EtreeElement]:
     """Parse chapters from an html file and create an xhtml file for each chapter.
 
@@ -257,12 +288,13 @@ def parse_chapters(input_html: Path) -> list[EtreeElement]:
     Any H1 will be the start of a new chapter. Content before the first H1 will be
     ignored.
     """
-    with open(input_html, encoding='utf-8') as f:
-        soup = bs4.BeautifulSoup(f, 'html.parser')
+    with open(input_html, encoding="utf-8") as f:
+        soup = bs4.BeautifulSoup(f, "html.parser")
     root = etree.fromstring(str(soup), etree.HTMLParser())
 
     # with input_html.open(encoding='utf-8') as f:
     #     root = etree.parse(f, etree.HTMLParser()).getroot()
+    _project_specific_kludges(root)
     _replace_svg_references_with_png(root)
     _ensure_unique_anchor_names_for_headings(root)
     _add_required_endnote_attributes(root)
@@ -280,7 +312,7 @@ def parse_chapters(input_html: Path) -> list[EtreeElement]:
             continue
         chap_notes = copy.deepcopy(endnotes_elem)
         ref_ids = [x.get("href", "").lstrip("#") for x in refs if x.get("href")]
-        for en in (x for x in chap_notes if x.get('id') not in ref_ids):
+        for en in (x for x in chap_notes if x.get("id") not in ref_ids):
             chap_notes.remove(en)
         body = chapter.find("body")
         if body is None:
