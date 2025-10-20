@@ -4,7 +4,7 @@
 :created: 2025-10-12
 """
 
-NSMAP = {
+NSMAP: dict[str | None, str] = {
     "xml": "http://www.w3.org/XML/1998/namespace",
     "epub": "http://www.idpf.org/2007/ops",
     "daisy": "http://www.daisy.org/z3986/2005/ncx/",
@@ -13,6 +13,7 @@ NSMAP = {
     "dc": "http://purl.org/dc/elements/1.1/",
     "xhtml": "http://www.w3.org/1999/xhtml",
 }
+NSMAP[None] = NSMAP["xhtml"]  # Default namespace
 
 
 def clark(qname: str) -> str:

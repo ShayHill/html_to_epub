@@ -4,25 +4,18 @@
 :created: 2025-10-10
 """
 
-import re
 import shutil
-import uuid
 import zipfile
-from html_to_epub.convert_images import svg_to_png
-from collections.abc import Iterator
 from pathlib import Path
-from typing import TypeAlias
-from html_to_epub.paths import HTML, COVER_IMAGE, CSS, IMAGES, FONTS, PROJECT_ROOT
 
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
 
+from html_to_epub.convert_images import svg_to_png
 from html_to_epub.epub_namespace import NSMAP, clark
-from html_to_epub.metadata import load_metadata
 from html_to_epub.parse_chapters import parse_chapters
-import dataclasses
-
-from html_to_epub.type_epub_book import EpubBook 
+from html_to_epub.paths import COVER_IMAGE, CSS, FONTS, HTML, IMAGES
+from html_to_epub.type_epub_book import EpubBook
 
 
 def _write_elem(elem: EtreeElement, path: Path) -> None:
@@ -95,8 +88,8 @@ class EpubWriter:
         """Convert SVG images to PNG format for epub sanity."""
         if path.suffix != ".svg":
             return path
-        attrib['href'] = Path(attrib['href']).with_suffix('.png').as_posix()
-        attrib['media-type'] = 'image/png'
+        attrib["href"] = Path(attrib["href"]).with_suffix(".png").as_posix()
+        attrib["media-type"] = "image/png"
         cached = (self._converted_svgs_cache / path.name).with_suffix(".png")
         if cached.exists():
             return cached
@@ -118,9 +111,9 @@ class EpubWriter:
                     _write_elem(content, path)
                 case Path():
                     path.parent.mkdir(exist_ok=True, parents=True)
-                    content = self._convert_svg_to_png(attrib, content)
+                    content_ = self._convert_svg_to_png(attrib, content)
                     path = self.path / "OEBPS" / attrib["href"]
-                    _ = shutil.copy2(content, path)
+                    _ = shutil.copy2(content_, path)
                 case _:
                     msg = f"Unsupported content type: {type(content)}"
                     raise ValueError(msg)
@@ -205,7 +198,7 @@ class EpubWriter:
             sub_ol = etree.SubElement(li, "ol")
             for h2 in h2s:
                 li = etree.SubElement(sub_ol, "li", attrib={"class": "toc-level-2"})
-                href = f'{chapter["href"]}#{h2.get("id", "")}'
+                href = f"{chapter['href']}#{h2.get('id', '')}"
                 a = etree.SubElement(li, "a", attrib={"href": href})
                 a.text = h2.text
         return root
@@ -247,10 +240,10 @@ book = EpubBook(
     1200,
 )
 
+
 def add_images(book: EpubBook) -> None:
     """Add images to the book."""
     for img in IMAGES.iterdir():
-        path = img.with_suffix(".png") if img.suffix == ".svg" else img
         if img.stem == book.cover:
             book.add_path(img, properties="cover-image")
         else:

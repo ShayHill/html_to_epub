@@ -9,6 +9,7 @@ same way: to find and handle the resources in the book.
 :created: 2025-10-17
 """
 
+import dataclasses
 import re
 import uuid
 from collections.abc import Iterator
@@ -18,7 +19,6 @@ from typing import TypeAlias
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
 
 from html_to_epub.metadata import load_metadata
-import dataclasses
 
 Metadatum: TypeAlias = tuple[str | None, dict[str, str] | None]
 Metadata: TypeAlias = dict[str, list[Metadatum]]

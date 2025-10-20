@@ -25,7 +25,7 @@ font-family:'Stix';
 font-weight: bold;
 font-style: italic;
 src:url(../fonts/STIXGeneralBolIta.otf);
-} 
+}
 
 /* img.coin-flip { */
 /*   width: 100%; */
@@ -420,7 +420,7 @@ font-size: 1.5em;
 .backmatter-rw h1 {
 font-size: 1.5em;
 }
-   
+
 
 
    .direction-rw {
@@ -491,7 +491,7 @@ p { font-family: sans-serif; }
 
 }
 
-/* ----------------------------------------------------------------------------            
+/* ----------------------------------------------------------------------------
  * eBook CSS to Fix Bullet Point Font Size Issues
 ---------------------------------------------------------------------------- */
 

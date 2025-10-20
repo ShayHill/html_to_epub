@@ -11,10 +11,11 @@ This module also hides per-project image cleats for the Make Rules book.
 """
 
 import copy
+from pathlib import Path
 
 import svg_ultralight as su
+
 from html_to_epub.paths import INKSCAPE
-from pathlib import Path
 
 
 def _replace_color(blem: su.BoundElement, old: str, new: str) -> None:
