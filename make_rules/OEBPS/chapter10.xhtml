@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+  <head>
+    <title>Why Hasn’t Machine Learning Changed the (Entire) World?</title>
+    <link rel="stylesheet" href="styles/main.css" type="text/css"/>
+  </head>
+  <body>
+    <h1 id="why-hasnt-machine-learning-changed-the-entire-world">Why Hasn’t Machine Learning Changed the (Entire) World?</h1>
+    <p>In a casual game of craps, there are usually two bets: win or lose. Payout on either is 2:1. Betting takes place before the first roll, at which time the player holding the dice has a consistent, slight disadvantage versus the players betting against him. In a casino, there are many possible bets on a craps table. Payouts vary from 2:1 to 19:2, and house advantage varies from “sucker bet” to “keep ’em there long enough to buy dinner.”</p>
+    <p>But every bet, even the sucker bets, has an identical, simple design: the minimum house advantage payable in whole chips. Variation in odds is not due to some elaborate strategy on the part of the casino, but to the limited number of chip denominations and characteristics of the infinite-but-partitionable potential sequences of die rolls.</p>
+    <p>Why the minimum house advantage? That’s a part of the other game the casino is playing: don’t just make the player lose, keep the player losing.</p>
+    <p>Everything on the table is controlled by just two dice. To win the second game, the casino has to manage light, temperature, sound, color, the portion size of complimentary drinks, and 100 more variables.</p>
+    <p>The game on the table hasn’t changed with the digital age. The game in the casino has, but the critical difference isn’t the number of factors or even the complexity.</p>
+    <p>I’ll come back to that critical difference. But first … we’ll have to loosely define a few math terms.</p>
+    <h2 id="continuous-vsdiscrete">Continuous vs. Discrete</h2>
+    <h3 id="continuous">Continuous</h3>
+    <p>comprised of uncountable parts, infinitely divisible.</p>
+    <p>If I pour water into a glass, the volume is continuous. In other words, there are infinite possible volumes between 0 and full:</p>
+    <ul>
+<li>1/3 of a cup</li>
+<li>1/3 of 1/3 of 1/3 of 1/3 of a cup</li>
+<li>99.9999999% of a cup</li>
+<li>and so on ……………………… forever.</li>
+</ul>
+    <h3 id="discrete">Discrete</h3>
+    <p>comprised of countable parts.</p>
+    <p>If I put marbles into a glass, the volume is discrete. In other words, there are finite possible volumes between 0 and full:</p>
+    <ul>
+<li>0 marbles</li>
+<li>1 marble</li>
+<li>2 marbles</li>
+<li>up to maybe 30 marbles depending on the size of my glass.</li>
+</ul>
+    <p>If we’re being pedantic, the volume of water isn’t strictly continuous (it’s made of countable molecules). Only things like acceleration, bias, and risk are strictly continuous. But water of sufficient volume is <em>effectively</em> continuous, so we treat it that way—even in equations.</p>
+    <p>And that’s the way I’m using continuous and discrete here: effectively continuous and effectively discrete. On the King Ranch (the world’s largest ranch), the cattle population is effectively continuous. In my backyard, the cattle population is discrete.</p>
+    <p>I’ve paused to highlight the “effective” distinction because I’ll be using the particularly non-mathematical term “very discrete.” The “more discrete” a quantity is, the less effectively it can approximate a continuous value. For instance, you can stand on a stack of books to change any light bulb, but if you try to change a lighbulb standing on a stack of <em>libraries</em>, you will usually find yourself either too short or too tall.</p>
+    <h3 id="continuous-and-discrete-measurements-can-predict-each-other">Continuous and discrete measurements can “predict” each other.</h3>
+    <p>Given the volume of barking in my driveway (continuous), we could estimate the number of dogs (discrete) living in my neighborhood.</p>
+    <p>Given the number of barks heard in 24 hours (discrete), we could estimate the amount of time (continuous) those dogs spend outdoors.</p>
+    <h3 id="the-continuous-adapts-well-to-the-discrete">The continuous adapts well to the discrete.</h3>
+    <p>A catering service can estimate how much food (continuous) to cook for five people (discrete).</p>
+    <h3 id="but-the-very-discrete-does-not-adapt-well-to-the-continuous">But the very discrete does not adapt well to the continuous.</h3>
+    <p>How many cows are needed to yield at least one pound of meat?</p>
+    <p>In short, we can tune to a station a whole lot better than we can station to a tuning. And that’s where we get in trouble.</p>
+    <h2 id="a-friends-wedding">A Friend’s Wedding</h2>
+    <p>You make a plan to drive 100 miles to a friend’s wedding. You check the price of gasoline and budget for the current price per gallon. As the wedding approaches, the price of gasoline rises 10%.</p>
+    <p>If the trip were continuous, you’d simply take less trip. You would drive only 91 miles and still make your budget. You’d miss the wedding anyway, but you’d be comforted by the fact that you’d made a data-driven decision.</p>
+    <p>Your real choices are discrete:</p>
+    <ul>
+<li>stay home</li>
+<li>increase your budget</li>
+</ul>
+    <p>“Increase your budget” is a tempting solution because you’ve found a continuous piece to this puzzle. You could take just the right amount of continuous (and fungible!) money from somewhere else and leave the minimum possible continuous hole.</p>
+    <p>But what if money were discrete? What if you were paying in gold bricks? What if a 10% increase in gasoline weren’t a few more dollars, but <em>another</em> gold brick?</p>
+    <p>That’s the situation we often face when trying to alter operations and move personnel (a discrete resource) in response to single-digit analytical revelations.</p>
+    <h2 id="back-to-the-craps-table">Back to the Craps Table</h2>
+    <p>“Single-digit analytical revelations” are what machine learning provides. Some combination of factors correlates with a small effect somewhere. If the effect were large, we’d have known about it without machine learning.</p>
+    <p>Once we filter out the factors outside our control, the effect is even smaller. (It is important to note that where these effects are on a boundary, e.g., “has cancer?”, the significance is tremendous).</p>
+    <p>The casino is definitely in control of the environment inside the casino. The casino can turn continuous knobs, tweak continuous jiggers, and continuously shift things around to maximize even a small effect.</p>
+    <p>The casino is also in control of the game (craps), but the game doesn’t have any continuous knobs. Machine learning might reveal (might have already revealed) that players are more likely to leave and never return after three losses in two hours on “hard 8.” But what can the casino do with that information?</p>
+    <p>They can’t provide less loss. They can’t shift the odds toward the player’s favor without shifting the odds <em>to</em> the player’s favor. The casino has to pay the player in (discrete) chips. To return to a previous metaphor, they’re either too high or too low to reach the light bulb.</p>
+    <h3 id="the-takeaway">The takeaway</h3>
+    <p>Machine learning and advanced probabilistic models require a lot of data. Applying ML requires a lot of (granular) control. The second is not a problem for investment markets for reasons that should be obvious by now, but it can definitely be a problem for those of us who more often have to decide “how many?” than “how much?”</p>
+    <p>For the discrete choices we face, there will never be an “aim small.” Small revelations should not compel us to swift action. In these domains, what we already know may be more important than what we will ever learn.</p>
+  </body>
+</html>

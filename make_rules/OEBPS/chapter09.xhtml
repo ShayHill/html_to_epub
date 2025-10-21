@@ -1,0 +1,270 @@
+<?xml version='1.0' encoding='utf-8'?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+  <head>
+    <title>Statistics</title>
+    <link rel="stylesheet" href="styles/main.css" type="text/css"/>
+  </head>
+  <body>
+    <h1 id="statistics">Statistics</h1>
+    <p>In previous chapters, I’ve gone over some of the math that unfortunately doesn’t work like we think it does. Here’s a taste of what does work … if you have enough data.</p>
+    <h2 id="red-fish-blue-fish-an-introduction-to-statistical-tests">Red Fish, Blue Fish: An Introduction to Statistical Tests</h2>
+    <p>One year ago, you stocked a pond with exactly 50% red fish and 50% blue fish. Today, you net some fish out of the pond, count the number of red and blue fish you net, and attempt to decide if one color of fish has survived better than the other.</p>
+    <p>What does it tell you if every fish you net is red?</p>
+    <h3 id="the-answer-isnt-obvious">The answer isn’t obvious</h3>
+    <p>What if you only net one fish?</p>
+    <p>You stocked the pond with an equal number of red and blue fish, so you have no reason to expect your catch to be anything other than half red and half blue. One fish can’t be half red and half blue—neither can three fish or five fish for that matter. At some point 3/7 or 4/9 or 5/11 is going to be close enough to half, but what is that point?</p>
+    <p>How close can you expect to be to 50:50?</p>
+    <p>If netting one fish doesn’t prove anything, does netting two, even if they’re one of each color?</p>
+    <p>Does netting 6 red and 4 blue prove anything? Does it prove half as much as netting 7 red and 3 blue? How well does your net reflect the population of the pond?</p>
+    <h3 id="a-statistical-model">A Statistical Model</h3>
+    <p>A statistical model is a map of the way you <em>expect</em> things to be. If you’re reading this book, you are probably attached to industry in some way, which means a statistical model is a great map, because we aspire to eliminate all factors <em>except</em> random variation, and the models describe randomness perfectly.</p>
+    <p>If performance is affected by anything besides chance (if we’re deviating from the model), it’s something we want to know about and deal with.</p>
+    <p>Note: The models have parameters (randomness does not require a fair coin).</p>
+    <h3 id="the-bell-curve-is-the-most-famous-model-">The bell curve is the most famous model …</h3>
+    <p>But there are many. Here are a few so we can see what they have in common.</p>
+    <figure>
+<p><img alt="stats_gaussian" src="images/stats_gaussian.png"/></p>
+<figcaption>gaussian distribution</figcaption>
+</figure>
+    <p>The Gaussian distribution, also known as the normal distribution, is suitable for modeling things that accumulate or contribute to a result:</p>
+    <dl>
+<dt>Physical measurements:</dt>
+<dd>Many physical phenomena, such as the height and weight of people, the length of objects, and the time taken to complete a task, can be modeled using a Gaussian distribution.</dd>
+<dt>Natural processes:</dt>
+<dd>Many natural processes, such as the distribution of rainfall, the velocity of wind, and the distribution of radioactivity, can be approximated using a Gaussian distribution.</dd>
+<dt>Human behavior:</dt>
+<dd>Many aspects of human behavior, such as intelligence, reaction time, and test scores, are distributed according to a Gaussian distribution.</dd>
+<dt>Errors and noise:</dt>
+<dd>Many types of errors and noise in data, such as measurement errors and sensor noise, can be modeled using a Gaussian distribution.</dd>
+</dl>
+    <figure>
+<p><img alt="stats_chi_squared" src="images/stats_chi_squared.png"/></p>
+<figcaption>chi-squared distribution</figcaption>
+</figure>
+    <p>The chi-squared distribution is suitable for comparing ratios:</p>
+    <dl>
+<dt>Goodness of fit tests:</dt>
+<dd>In goodness of fit tests, the chi-squared distribution is used to test whether observed data fits a theoretical distribution.</dd>
+<dt>Confidence intervals:</dt>
+<dd>The chi-squared distribution is used to construct confidence intervals for the variance of a normal distribution.</dd>
+<dt>Genetics:</dt>
+<dd>In genetics, the chi-squared distribution is used to test whether observed genetic ratios conform to expected ratios.</dd>
+<dt>Quality control:</dt>
+<dd>In quality control, the chi-squared distribution is used to test whether observed defects in a production process are consistent with expected defect rates.</dd>
+</dl>
+    <figure>
+<p><img alt="stats_exponential" src="images/stats_exponential.png"/></p>
+<figcaption>exponential distribution</figcaption>
+</figure>
+    <p>A classic example of the exponential distribution is a box of light bulbs. If each averages 500 hours of life, what is the expectation for the lifespan of three bulbs used consecutively? In general, the exponential distribution is a good fit for any “memoryless” process:</p>
+    <dl>
+<dt>Reliability analysis:</dt>
+<dd>The exponential distribution is commonly used to model the time to failure of a system or component, as it assumes that the failure rate of the system is constant over time.</dd>
+<dt>Queueing theory:</dt>
+<dd>In queueing theory, the exponential distribution is used to model the inter-arrival times between customers waiting in a line or the service times of a computer server.</dd>
+<dt>Radioactive decay:</dt>
+<dd>The exponential distribution is often used to model the time between decays of a radioactive substance, as it assumes that the probability of decay is constant over time.</dd>
+<dt>Insurance risk:</dt>
+<dd>The exponential distribution can be used to model the time between insurance claims, which can help insurers to estimate the risk associated with a particular policy.</dd>
+</dl>
+    <figure>
+<p><img alt="stats_uniform" src="images/stats_uniform.png"/></p>
+<figcaption>uniform distribution</figcaption>
+</figure>
+    <p>The uniform distribution models situations where every outcome has an equal chance to occur:</p>
+    <dl>
+<dt>Random number generation:</dt>
+<dd>In computer science, the uniform distribution is often used to generate random numbers between a specified range.</dd>
+<dt>Probability modeling:</dt>
+<dd>The uniform distribution can be used as a simple and general model for probability distributions, especially when there is no prior knowledge or assumption about the shape of the distribution.</dd>
+<dt>Physics:</dt>
+<dd>The uniform distribution can be used to model the position or velocity of a particle in a given range or the amount of energy absorbed by a material over a given range of wavelengths.</dd>
+<dt>Games of chance:</dt>
+<dd>In games of chance, such as rolling dice or spinning roulette wheels, the uniform distribution can be used to model the probability of each possible outcome.</dd>
+</dl>
+    <h3 id="these-models-know-how-things-would-look-if-we-netted-fish-or-timed-trains-or-pulled-marbles-out-of-a-bag-forever">These models know how things would look if we netted fish (or timed trains, or pulled marbles out of a bag) forever.</h3>
+    <p>This is no small thing. You might or might not know that it is <em>twice</em> as easy to net 3 red fish out of 5 than it is to net 4 red fish out of 5. That’s because there are 10 ways to net 3 and only 5 ways to net 4. That’s why there’s a curve in the bell curve: each draw has the same chance, but totals in the middle are more likely. For five fish, this is easy enough to calculate, but even a computer would be quickly overwhelmed trying to count its way to the difference in likelihood at commercial scales.</p>
+    <p>Here is the curve mapping how many red fish you’d expect to net if you netted 16 fish—IF your pond were still stocked 50:50.</p>
+    <figure>
+<p><img alt="stats_fish_caught_16" src="images/stats_fish_caught_16.png"/></p>
+<figcaption>chance of netting some number of red fish out of 16</figcaption>
+</figure>
+    <p>This model, like the ones above, has a yellow area covering 95% of conceivable outcomes. 95% is a typical statistical test boundary.</p>
+    <p>Did you notice the red bars outside the yellow area? Those red bars are what we shouldn’t see.</p>
+    <p>We’ve modeled random chance, and random chance shouldn’t produce those outcomes (not more than once in twenty anyway). If we get a red outcome, one of two things has probably happened:</p>
+    <ul>
+<li>Our model parameters have always been wrong (have we forgotten that we stocked the pond at 70:30, not 50:50?).</li>
+<li>Something besides chance is affecting our result.</li>
+</ul>
+    <p>So our model is probably wrong. In statistical terms, we “reject” the assumption that there are currently 50% red and blue fish in our pond. 95% may seem like a high burden of proof, but remember that in practice, you’d be performing such tests on something every day. With a lower boundary, you’d be rejecting all the time.</p>
+    <h3 id="the-statistical-test">The statistical test</h3>
+    <p>Your model is a set of assumptions. Your statistical test looks at the likelihood of your outcome under those assumptions. If the likelihood is low, you reject your assumptions. This beats the heck out of the way humans tend to reject assumptions (usually recency bias).</p>
+    <p>The test is a formula, which—don’t miss this—looks at not only the ratio of fish in your net, but the number as well.</p>
+    <p>Looking back to the last image (netting 16 fish), we see that you might change your assumptions if 2/3 of your fish were red or blue. If you only net 8 fish, however …</p>
+    <figure>
+<p><img alt="stats_fish_caught_8" src="images/stats_fish_caught_8.png"/></p>
+<figcaption>chance of netting some number of red fish out of 8</figcaption>
+</figure>
+    <p>… you’ll need more than 3/4 of one color to change your assumptions.</p>
+    <p>And if you only net 3 …</p>
+    <figure>
+<p><img alt="stats_fish_caught_3" src="images/stats_fish_caught_3.png"/></p>
+<figcaption>chance of netting some number of red fish out of 3</figcaption>
+</figure>
+    <p>… you couldn’t justify changing your assumptions no matter what was in your net. This is where it gets tough in safety, because in safety, we count BAD things, and fortunately, we don’t have many BAD things to count. The general “rule of thumb” is that you need about thirty samples for this kind of test to be valid, and that’s still just a binary test.</p>
+    <p>It’s tough to get the numbers we need for proper analysis. In safety, we more often have to live by “It’s not IF, it’s WHAT IF?” and make our decisions that way.</p>
+    <h2 id="bar-chart-analytics">Bar Chart Analytics</h2>
+    <p>Even if you aren’t familiar with statistics, you’ve probably spent a fair amount of time looking at and discussing distributions. Casual distributions are usually shown as pie or bar charts. When casually reviewing these pie or bar charts, we have casual metrics of significance. In the 20th century, the typical metric might have been, “Is one of these bars conspicuously higher or lower than the others?”</p>
+    <p>Now, most professionals have some contact with IT personnel or analysts, so concepts like “expected value” and “standard deviation” have raised our collective mathematical sophistication. Now, we find ways to quantify “conspicuously higher.”</p>
+    <p>A quick review:</p>
+    <dl>
+<dt>Expected value</dt>
+<dd>is the value you would expect to see <em>if</em> your model were correct.</dd>
+<dt>A Model</dt>
+<dd>is a set of assumptions, quantified by formulas, about how values <em>should</em> be distributed.</dd>
+</dl>
+    <p>A model can be simple. Most companies use the model “each facility should have about the same number of incidents.” That number is the expected value. For instance, if five facilities collectively have ten incidents, the expected value of <em>incidents per facility</em> would be two—that’s the number of incidents divided by the number of facilities. You might use a more sophisticated model that takes facility size and other variables into account. The point is that you <em>do</em> have a model and you <em>do</em> have an expected value for indicators at each facility. That’s an improvement from where you would have been in the 20th century—at least it’s an improvement in vocabulary—but it’s only a very short step in the right direction.</p>
+    <p>Let’s specify our model and then try to use it to interpret a bar chart.</p>
+    <ul>
+<li>We have five facilities of equal size.</li>
+<li>We expect each facility to have 1/5 of the incidents. This is our expected value of incidents per facility.</li>
+<li>We will consider it significant if any facility has at least <strong>twice</strong> the expected value of incidents.</li>
+</ul>
+    <h3 id="lets-see-how-this-works-out">Let’s see how this works out.</h3>
+    <p>This obviously won’t work with a very low number of incidents. If we have 2 incidents over 5 facilities, the expected number of incidents per facility is 2 / 5 = .4. Twice the expected value (our threshold for significance) is .8. One incident is more than .8, so every incident would be significant, and any single incident would be consistent with random chance.</p>
+    <figure>
+<p><img alt="trend_02_05" src="images/trend_02_05.png"/></p>
+<figcaption>2 incidents across five installations</figcaption>
+</figure>
+    <p>We are mathematically sophisticated enough as a population to see this graph and recognize that our expected-value calculation doesn’t have enough data to work. Still, if I told you nothing besides, “Two of our facilities have 100% of our incidents” or “Our two worst facilities have two-and-a-half times the average incident rate,” you’d likely raise an eyebrow. Even this graph is enough to emotionally support a “heroes and villains” narrative.</p>
+    <p>So how many incidents do we need for our casual metric to work? Let’s have a look at five. The gray horizontal line is the expected value of incidents per facility.</p>
+    <figure>
+<p><img alt="trend_05_05" src="images/trend_05_05.png"/></p>
+<figcaption>5 incidents across five installations</figcaption>
+</figure>
+    <p>The expected value for five incidents is one per facility. 5 incidents / 5 facilities = 1. Twice the expected value (our threshold for significance) is two incidents at one facility. This is the least-worst (lowest standard deviation) possible distribution with at least two incidents at one facility.</p>
+    <p>I will follow that convention as we go: Every bar-chart distribution shown will be the least-worst with twice the expected value. With five incidents, it is possible that one facility could have three, four, or five incidents. But I’m not showing those distributions. I’m showing the <em>least-worst</em>.</p>
+    <p>With five incidents across five facilities, 96% of random distributions would be as bad <strong>or worse</strong> as the bar chart shown. The chart tells a story, with heroes and villains, but the overwhelming probability is that this distribution is the result of pure random chance.</p>
+    <figure>
+<p><img alt="trend_10_05" src="images/trend_10_05.png"/></p>
+<figcaption>10 incidents across five installations</figcaption>
+</figure>
+    <p>With ten incidents <em>randomly distributed</em> over five facilities, there is still a better than even chance (57%) of one facility’s having at least twice the expected value of incidents.</p>
+    <p>When I say “randomly distributed” or “the result of pure random chance,” I do not imply that incidents are <em>not</em> the result of causal factors. I imply that incidents may be the result of <em>uniformly distributed (or company-wide)</em> causal factors. If the distribution is likely the result of uniformly distributed or company-wide causal factors, then the corrective actions should be uniformly-distributed or company wide.</p>
+    <p>We will, of course, perform an incident investigation to identify causal factors. However, due to the nature of random distribution, it may not be productive to assume the causal factors are specific to the incident site. We do not have a “culture of blame,” but we do have “a culture of monetary incentives.” Maybe that’s worth a conversation.</p>
+    <figure>
+<p><img alt="trend_12_05" src="images/trend_12_05.png"/></p>
+<figcaption>12 incidents across five installations</figcaption>
+</figure>
+    <p>With twelve randomly-distributed incidents over five facilities, the chance of one facility with twice the expected value of incidents per facility is down to 36%. This graph shows the most even (least-worst) distribution possible with</p>
+    <ul>
+<li>twelve incidents;</li>
+<li>five facilities;</li>
+<li>at least one facility with at least twice the expected number of incidents.</li>
+</ul>
+    <p>Still, this isn’t a graph we want to bring into a staff meeting. Experience tells us how this information will be received, even though random chance will give us this distribution <em>or worse</em> 36% of the time. Worse than that, If we collect the same information next quarter, we are 59% likely to see this distribution <em>or worse</em> in one of the two quarters.</p>
+    <p>This is like rolling a die:</p>
+    <ul>
+<li>your chance of seeing a six after one roll is about 17%</li>
+<li>your chance of seeing at least one six after two rolls is 31%</li>
+<li>after three rolls, 42%</li>
+<li>after four rolls, 52%</li>
+<li>after five rolls, 60%</li>
+<li>etc.</li>
+</ul>
+    <p>So, a 36% chance is still extraordinarily likely if we repeat the same experiment multiple times.</p>
+    <figure>
+<p><img alt="trend_22_05" src="images/trend_22_05.png"/></p>
+<figcaption>22 incidents across five installations</figcaption>
+</figure>
+    <p>At twenty-two randomly-distributed incidents over five facilities, the chance of one facility with twice the expected value of incidents per facility is still 10%.</p>
+    <p>Ten percent is pretty low, but this is <em>still</em> beneath the typical threshold of statistical significance. This 10% would not be enough to reject the hypothesis that causal factors are uniformly distributed (or company wide).</p>
+    <h2 id="what-are-the-chances">What Are the Chances?</h2>
+    <p>When you write about math, your friends and family very often want to ask about “The Chances.” The Chances are the dark side of probability. “What are The Chances?” is only a question in the rhetorical sense. “What are The Chances?” is, in fact, an accusation. “What are The Chances?” means “I <em>know</em> someone cheated” or “I <em>know</em> something is wrong.”</p>
+    <ul>
+<li>What are The Chances the lottery winner would work in the state capitol building?</li>
+<li>What are The Chances my coworker’s house was the only one to burn down … <em>in a flood</em>?</li>
+<li>What are The Chances the neighbor would break his leg in a five-mile-per-hour collision?</li>
+<li>What are The Chances Bridget would win all three games of Bingo last Saturday night?</li>
+</ul>
+    <h3 id="this-chapter-is-about-humility-so-lets-take-a-look-at-that-last-one">This chapter is about humility, so let’s take a look at that last one</h3>
+    <p>The pedantic answer is easy. With 100 people playing Bingo,</p>
+    <ul>
+<li>1/100 chance Bridget wins the first game.</li>
+<li>1/100 chance Bridget wins the second game.</li>
+<li>1/100 chance Bridget wins the third game.</li>
+</ul>
+    <figure>
+<p><img alt="chances-one-in-a-million" src="images/chances-one-in-a-million.png"/></p>
+<figcaption>one-in-a-million chance</figcaption>
+</figure>
+    <p>The Chances Bridget won all three games of Bingo last Saturday are <strong>one in a million</strong>. Bridget is obviously a witch!</p>
+    <h3 id="does-it-have-to-be-bridget">Does it have to be Bridget?</h3>
+    <p><strong>One in a million</strong> is the answer to the question <em>as asked.</em> But the intended question might have been “What are The Chances any one person would win all three games of Bingo last Saturday.” Those odds are much better than one in a million.</p>
+    <ul>
+<li>100% chance <em>someone</em> wins the first game.</li>
+<li>1/100 chance the same someone wins the second game.</li>
+<li>1/100 chance the same someone wins the third game.</li>
+</ul>
+    <figure>
+<p><img alt="chances-one-in-ten-thousand" src="images/chances-one-in-ten-thousand.png"/></p>
+<figcaption>one-in-ten-thousand chance</figcaption>
+</figure>
+    <p>Things are already looking a little less nefarious. But 1:10,000 is still a pretty small chance. You’ll probably be talking about this for years, which invites the question …</p>
+    <h3 id="does-it-have-to-be-last-saturday">Does it have to be last Saturday?</h3>
+    <p>Will we still be talking about Bridget’s “impossible” streak in 100 Saturdays? If so, then <em>which</em> of the 100 Saturdays isn’t important.</p>
+    <p>The math for this one is a bit trickier.</p>
+    <p>Where:</p>
+    <ul>
+<li><strong>p</strong> is the chance of success <em>per trial</em></li>
+<li><strong>n</strong> is the number of tries</li>
+<li><strong>k</strong> is the number of successes</li>
+</ul>
+    <figure>
+<p><img alt="chances-binom-pmd" src="images/chances-binom-pmd.png"/></p>
+<figcaption>binomial pmf</figcaption>
+</figure>
+    <p>That is the <em>probability mass function of a binomial distribution</em>. I’m only writing that out so you can find it later on Wikipedia. A more appropriate description is “What are The Chances of winning <strong>k</strong> times in <strong>n</strong> tries?”</p>
+    <p>It’s actually a little more formula than we need here, but keep it handy, and you’ll usually be able to figure out The Chances even when there are no math writers around.</p>
+    <p>Let’s set our variables.</p>
+    <ul>
+<li><strong>p = 1/10000</strong> is the chance of any one person’s winning all three games on a particular Saturday.</li>
+<li><strong>n = 100</strong> is the number of Saturdays.</li>
+<li><strong>k = 0</strong> is the number of successes. Why <strong>0</strong>? That leads to the ungainly, but pretty much necessary explanation found in every probability article.</li>
+</ul>
+    <blockquote>
+<p>Ungainly but necessary explanation:</p>
+<p>We’re not talking about it, but there is a small chance we could have <em>more than one</em> “impossible” Saturday. In that case, we’d have to figure out The Chances for exactly 1 impossible Saturday + The Chances for exactly 2 impossible Saturdays + The Chances for exactly 3 impossible Saturdays, … all the way up to 100. Instead, we’ll start with a 100% chance and subtract the chance of 0 “impossible” Saturdays.</p>
+</blockquote>
+    <figure>
+<p><img alt="chances-one-minus-pmd" src="images/chances-one-minus-pmd.png"/></p>
+<figcaption>one-in-a-hunded chance</figcaption>
+</figure>
+    <p>We’re all the way down to a reasonable (1%) chance Bridget’s “impossible” Saturday happened without forged cards, sleight of hand, bribing the Bingo caller, or other such witchcraft. Were we a little quick to judge Bridget?</p>
+    <h3 id="before-you-answer-">Before you answer …</h3>
+    <p>We’ve already decided that it didn’t <em>have</em> to be Bridget and it didn’t <em>have</em> to be last Saturday. Did it <em>have</em> to be Bingo?</p>
+    <p>Every time we roll dice, flip coins, deal cards, buy stocks, draw Scrabble letters, kick a ball, name a pet, skip a rock, change the channel, open the curtains, answer an anonymous phone call, guess a number, hold a raffle, drop a glass bottle, throw trash into a far-away basket, or close our eyes and spin around, there is a small-but-probably-larger-than-we-suspect chance to see something “impossible.”</p>
+    <p>Here’s one more time through our formula</p>
+    <ul>
+<li><strong>p = 1/100</strong> chance of “impossible” event <em>per game</em> (a game’s being any witnessed event)</li>
+<li><strong>n = 100</strong> games witnessed 100 times each</li>
+<li><strong>k = 0</strong> “impossible” results</li>
+</ul>
+    <figure>
+<p><img alt="chances-great-chance" src="images/chances-great-chance.png"/></p>
+<figcaption>a great chance</figcaption>
+</figure>
+    <p>That’s a 63% chance of seeing something “impossible” if you watch 100 games 100 times.</p>
+    <h3 id="go-apologize-to-bridget">Go apologize to Bridget.</h3>
+    <p>On television, the smart detective never believes in coincidences. Things don’t “just happen.”</p>
+    <p>When you look hard enough, things “just happen” every day. Before reading the math chapters, you might have followed the “alligator metric”<sup id="fnref:7"><a class="footnote" href="#fn:7" rel="footnote" role="doc-noteref" epub:type="noteref">[7]</a></sup>: if indicators at site A are greater than indicators at site B, then site A is a problem. Site A gets the scrutiny; site A gets the intervention; site A gets a red bar on the monthly report bar chart; the leadership of site A gets to hang their heads while everyone else softly clucks their tongues in disapproval.</p>
+    <p>The boundary for even casual statistics is much higher. In order to reject the hypothesis that indicators are evenly distributed, you have to see something highly improbable (only a 5% chance) if that hypothesis were true. 5% is about two standard deviations away from the expected result under your hypothesis.</p>
+    <p>This raises the (red) bar considerably, but you’re still going to see it. If something is 5% likely when you check once, it’s 9.75% likely when you check twice. That same something is <em>more likely than not</em> (51%) when you check for it 14 times. Do you have 14 indicators? If you track a lot of indicators, you have to start believing in coincidences.</p>
+    <h3 class="footnote_header">footnotes</h3>
+    <div class="footnotes" role="doc-endnotes">
+<div id="fn:7" epub:type="footnote">
+<p>7. The less than &lt; and greater than &gt; operators are the “alligators” that eat the larger number. <a class="reversefootnote" href="#fnref:7" role="doc-backlink">↩ back</a></p>
+</div>
+</div>
+  </body>
+</html>
