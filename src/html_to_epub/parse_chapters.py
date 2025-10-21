@@ -1,6 +1,9 @@
 """Parse chapters from an html file and create an xhtml file for each chapter.
 
-Any H1 will be the start of a new chapter. Content before the first H1 will be ignored.
+Any H1 will be the start of a new chapter.
+
+Most likely due to the css at the beginning of my input html file, I have to open
+this with BeautifulSoup then convert to lxml.
 
 to install an ePub reader:
 winget install 9PFSPMJKKQHT
@@ -19,16 +22,10 @@ from pathlib import Path
 
 from typing import Callable, cast
 import bs4
-from bs4.element import Tag
 from lxml import etree
 from lxml.etree import _Element as EtreeElement  # pyright: ignore[reportPrivateUsage]
 
 from html_to_epub.epub_namespace import NSMAP, clark
-
-_CSS_CLASS = re.compile(r"\.(?P<class_name>\w[\w\-]*)\b")
-
-_KEEP_ATTRIBS = {"class", "id", "href", "role"}
-_DUMP_ATTRIBS: set[str] = set()
 
 
 def _new_unique_name_function() -> Callable[[str], str]:
@@ -256,6 +253,7 @@ def _project_specific_kludges(root: EtreeElement) -> None:
         parent, grandp = _get_elem_parents(p, limit=2)
         grandp.remove(parent)
 
+    # remove reference to fill colors (use shaded or dark instead)
     seen: set[str] = set()
     replacements = [
         ("The red line is the average", "The dashed line is the average"),
@@ -272,11 +270,29 @@ def _project_specific_kludges(root: EtreeElement) -> None:
             if old in p_text:
                 seen.add(old)
                 p.text = p_text.replace(old, new)
-                print(p.text)
     missed = seen - {old for old, _ in replacements}
     if missed:
         msg = f"Missed some replacements: {missed}"
         raise ValueError(msg)
+
+    # add a heading above the dedication
+    for div in root.findall(".//div[@class='dedication']"):
+        dedication_h2 = etree.Element("h2", id="Dedication")
+        dedication_h2.text = "Dedication"
+        div.insert(0, dedication_h2)
+        
+
+
+def _print_class_names(root: EtreeElement) -> None:
+    """Print all class names in the element tree."""
+    class_names: set[str] = set()
+    for elem in root.iter():
+        class_attr = elem.get("class", "")
+        if class_attr:
+            for class_name in class_attr.split():
+                class_names.add(class_name)
+    for class_name in sorted(class_names):
+        print(class_name)
 
 
 def parse_chapters(input_html: Path) -> list[EtreeElement]:
@@ -292,8 +308,7 @@ def parse_chapters(input_html: Path) -> list[EtreeElement]:
         soup = bs4.BeautifulSoup(f, "html.parser")
     root = etree.fromstring(str(soup), etree.HTMLParser())
 
-    # with input_html.open(encoding='utf-8') as f:
-    #     root = etree.parse(f, etree.HTMLParser()).getroot()
+    # _print_class_names(root)
     _project_specific_kludges(root)
     _replace_svg_references_with_png(root)
     _ensure_unique_anchor_names_for_headings(root)
