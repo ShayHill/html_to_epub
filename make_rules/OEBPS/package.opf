@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="id" version="3.0" prefix="rendition: http://www.idpf.org/vocab/rendition/#">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">
+    <dc:creator id="creator">Shay Hill</dc:creator>
+    <meta refines="#creator" property="role" scheme="marc:relators">author</meta>
+    <meta property="dcterms:created">2025-09-12T14:46:17Z</meta>
+    <meta property="dcterms:modified">2025-10-12T14:59:26Z</meta>
+    <meta name="generator" content="html-to-epub 0.2.0"/>
+    <meta name="cover" content="cover-image"/>
+    <dc:title>Make Rules Without Making Enemies</dc:title>
+    <dc:identifier id="id">f7297fc6-f9d5-5361-b5d7-43d58fa1239c</dc:identifier>
+    <dc:language>en</dc:language>
+  </metadata>
+  <manifest>
+    <item href="images/average-die-roll.png" id="average-die-roll" media-type="image/png"/>
+    <item href="images/chances-binom-pmd.png" id="chances-binom-pmd" media-type="image/png"/>
+    <item href="images/chances-great-chance.png" id="chances-great-chance" media-type="image/png"/>
+    <item href="images/chances-one-in-a-million.png" id="chances-one-in-a-million" media-type="image/png"/>
+    <item href="images/chances-one-in-ten-thousand.png" id="chances-one-in-ten-thousand" media-type="image/png"/>
+    <item href="images/chances-one-minus-pmd.png" id="chances-one-minus-pmd" media-type="image/png"/>
+    <item href="images/city_die.png" id="city_die" media-type="image/png"/>
+    <item href="images/coin_flips_abs.png" id="coin_flips_abs" media-type="image/png"/>
+    <item href="images/coin_flips_raw.png" id="coin_flips_raw" media-type="image/png"/>
+    <item href="images/coin_flips_simple.png" id="coin_flips_simple" media-type="image/png"/>
+    <item href="images/horse_cover_epub.png" id="horse_cover_epub" media-type="image/png" properties="cover-image"/>
+    <item href="images/simple_fs_card2.png" id="simple_fs_card2" media-type="image/png"/>
+    <item href="images/stats_chi_squared.png" id="stats_chi_squared" media-type="image/png"/>
+    <item href="images/stats_exponential.png" id="stats_exponential" media-type="image/png"/>
+    <item href="images/stats_fish_caught_16.png" id="stats_fish_caught_16" media-type="image/png"/>
+    <item href="images/stats_fish_caught_3.png" id="stats_fish_caught_3" media-type="image/png"/>
+    <item href="images/stats_fish_caught_8.png" id="stats_fish_caught_8" media-type="image/png"/>
+    <item href="images/stats_gaussian.png" id="stats_gaussian" media-type="image/png"/>
+    <item href="images/stats_uniform.png" id="stats_uniform" media-type="image/png"/>
+    <item href="images/texas_rain_chart.png" id="texas_rain_chart" media-type="image/png"/>
+    <item href="images/texas_rain_truth.png" id="texas_rain_truth" media-type="image/png"/>
+    <item href="images/tiles_4.png" id="tiles_4" media-type="image/png"/>
+    <item href="images/tiles_5.png" id="tiles_5" media-type="image/png"/>
+    <item href="images/tiles_8.png" id="tiles_8" media-type="image/png"/>
+    <item href="images/tiles_grid.png" id="tiles_grid" media-type="image/png"/>
+    <item href="images/tiles_lose_less.png" id="tiles_lose_less" media-type="image/png"/>
+    <item href="images/trend_02_05.png" id="trend_02_05" media-type="image/png"/>
+    <item href="images/trend_05_05.png" id="trend_05_05" media-type="image/png"/>
+    <item href="images/trend_10_05.png" id="trend_10_05" media-type="image/png"/>
+    <item href="images/trend_12_05.png" id="trend_12_05" media-type="image/png"/>
+    <item href="images/trend_22_05.png" id="trend_22_05" media-type="image/png"/>
+    <item href="titlepage.xhtml" id="titlepage" media-type="application/xhtml+xml"/>
+    <item href="copyright.xhtml" id="copyright" media-type="application/xhtml+xml"/>
+    <item href="dedication.xhtml" id="dedication" media-type="application/xhtml+xml"/>
+    <item href="chapter01.xhtml" id="chapter01" media-type="application/xhtml+xml"/>
+    <item href="chapter02.xhtml" id="chapter02" media-type="application/xhtml+xml"/>
+    <item href="chapter03.xhtml" id="chapter03" media-type="application/xhtml+xml"/>
+    <item href="chapter04.xhtml" id="chapter04" media-type="application/xhtml+xml"/>
+    <item href="chapter05.xhtml" id="chapter05" media-type="application/xhtml+xml"/>
+    <item href="chapter06.xhtml" id="chapter06" media-type="application/xhtml+xml"/>
+    <item href="chapter07.xhtml" id="chapter07" media-type="application/xhtml+xml"/>
+    <item href="chapter08.xhtml" id="chapter08" media-type="application/xhtml+xml"/>
+    <item href="chapter09.xhtml" id="chapter09" media-type="application/xhtml+xml"/>
+    <item href="chapter10.xhtml" id="chapter10" media-type="application/xhtml+xml"/>
+    <item href="chapter11.xhtml" id="chapter11" media-type="application/xhtml+xml"/>
+    <item href="chapter12.xhtml" id="chapter12" media-type="application/xhtml+xml"/>
+    <item href="chapter13.xhtml" id="chapter13" media-type="application/xhtml+xml"/>
+    <item href="chapter14.xhtml" id="chapter14" media-type="application/xhtml+xml"/>
+    <item href="styles/main.css" id="style" media-type="text/css"/>
+    <item href="fonts/STIXGeneral.otf" id="STIXGeneral" media-type="application/vnd.ms-opentype"/>
+    <item href="fonts/STIXGeneralBol.otf" id="STIXGeneralBol" media-type="application/vnd.ms-opentype"/>
+    <item href="fonts/STIXGeneralBolIta.otf" id="STIXGeneralBolIta" media-type="application/vnd.ms-opentype"/>
+    <item href="fonts/STIXGeneralItalic.otf" id="STIXGeneralItalic" media-type="application/vnd.ms-opentype"/>
+    <item href="nav.xhtml" id="nav" media-type="application/xhtml+xml" properties="nav"/>
+    <item href="cover.xhtml" id="cover" media-type="application/xhtml+xml"/>
+  </manifest>
+  <spine>
+    <itemref idref="cover" linear="no"/>
+    <itemref idref="titlepage"/>
+    <itemref idref="copyright"/>
+    <itemref idref="dedication"/>
+    <itemref idref="nav" linear="no"/>
+    <itemref idref="chapter01"/>
+    <itemref idref="chapter02"/>
+    <itemref idref="chapter03"/>
+    <itemref idref="chapter04"/>
+    <itemref idref="chapter05"/>
+    <itemref idref="chapter06"/>
+    <itemref idref="chapter07"/>
+    <itemref idref="chapter08"/>
+    <itemref idref="chapter09"/>
+    <itemref idref="chapter10"/>
+    <itemref idref="chapter11"/>
+    <itemref idref="chapter12"/>
+    <itemref idref="chapter13"/>
+    <itemref idref="chapter14"/>
+  </spine>
+</package>

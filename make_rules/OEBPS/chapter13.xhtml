@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='utf-8'?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+  <head>
+    <title>Right More or Less Wrong?</title>
+    <link rel="stylesheet" href="styles/main.css" type="text/css"/>
+  </head>
+  <body>
+    <h1 id="right-more-or-less-wrong">Right More or Less Wrong?</h1>
+    <p>This starts with a simple puzzle. The puzzles in this book can all be solved, but the rest are more rhetorical. This one is here for you to solve. You won’t need a pencil, much less a calculator, and it will strengthen your probabilistic intuition. Going forward, I recommend using this as an interview question for anyone pitching themselves as rational or technical. You’ll want to tell them <em>you</em> figured it out yourself, so do try to work this one out.</p>
+    <h2 id="the-premises">The Premises</h2>
+    <h3 id="premise-1">Premise 1</h3>
+    <p>I have a bag of at least 1 but no more than 100 numbered tiles.</p>
+    <h3 id="premise-2">Premise 2</h3>
+    <p>The tiles are sequentially numbered. Numbers start at 1, and no numbers are skipped, so a bag of 72 such tiles would contain tiles numbered…</p>
+    <figure>
+<p><img alt="tiles_grid" src="images/tiles_grid.png"/></p>
+<figcaption>tiles_grid.svg</figcaption>
+</figure>
+    <h3 id="premise-3">Premise 3</h3>
+    <p>I reach into the bag, randomly select one of the numbered tiles, show it to you, and place it back in the bag. The tile is number <strong>5</strong>.</p>
+    <h3 id="the-question">The Question</h3>
+    <p>How many tiles are in my bag?</p>
+    <p>If you don’t know the answer, take just a minute to think it through. While you’re thinking (and to put some space between the question and the answer), here’s a brief eulogy for the Big Foot.</p>
+    <h2 id="a-brief-eulogy-for-the-big-foot">A Brief Eulogy for the Big Foot</h2>
+    <p>In 1980, Mt. St. Helens in Washington State erupted for the first time in 120 years, blowing volcanic gasses and super-heated ash 15 miles into the atmosphere (commercial airliners fly at around 5 miles up). The eruption destroyed hundreds of square miles of wilderness, killing 57 human beings and many thousands of animals.</p>
+    <p>I was 6 years old.</p>
+    <p>Perhaps five years later, I came across a magazine article on Big Foot, the mysterious, hirsute hominin rumored at the time to be hiding in untamed portions of the US Pacific Northwest. Now, the idea is ridiculous, but at the time, Big Foot was at least a lot of fun to consider. Satellite photography was poor, and portable cameras were large, fragile, expensive, and rare. There was more room then for the unknown.</p>
+    <p>But not all of us believed. Positions on Big Foot were cleanly divided between</p>
+    <ul>
+<li>the <em>incidentally true but meaningless</em>, “There is no proof”; and</li>
+<li>the equally true, equally meaningless, “Yeah, but absence of evidence is not evidence of absence.”</li>
+</ul>
+    <p>Like most kids, I took the latter position. I believed in Big Foot the way I believed in giant squid—and (remember, this was the 80s) I’d never seen a clear photo of either.</p>
+    <p>But the article made a compelling point: no dead Big Feet were found after the Mt. St. Helens eruption. That fact was not easy to dismiss. If Big Feet lived on Mt. St. Helens, they should have died on Mt. St. Helens. This was evidence that <em>shouldn’t</em> have been absent. This is when I lost my belief. Big Foot died in 1980 (RIP), even if it took me five years to figure it out.</p>
+    <p>It was a sad day for mythical hominini, but an important early lesson in probability: When you can’t answer a question, question an answer.</p>
+    <h2 id="was-that-a-hint">Was That a Hint?</h2>
+    <p>To review, I have a bag with somewhere between 1 and 100 consecutively numbered tiles. I reach into the bag and randomly select one of the tiles. The tile is number 5. How many tiles are in the bag?</p>
+    <p>We know there are at least 5, but we can’t “rule out” any number between 5 and 100. So where do we go from here?</p>
+    <p>Let’s start with <em>how</em> we know there are at least 5. We know there are at least 5 tiles in the bag because <em>if</em> there were only 1, 2, 3, or 4, there would not be a tile number 5. See what we did? We <em>questioned an answer</em>—four answers, in fact.</p>
+    <p>Here it is on a particularly boring graph.</p>
+    <figure>
+<p><img alt="tiles_4" src="images/tiles_4.png"/></p>
+<figcaption>chance to draw 5 from a bag of n tiles: 1 &lt;= n &lt;= 4</figcaption>
+</figure>
+    <p>Now let’s look at one of the <em>possible</em> answers. <em>If</em> there were 5 tiles in the bag, we’d have a 1-in-5 chance of drawing the number 5 tile. Let’s add that to our graph.</p>
+    <figure>
+<p><img alt="tiles_5" src="images/tiles_5.png"/></p>
+<figcaption>chance to draw 5 from a bag of n tiles: 1 &lt;= n &lt;= 5</figcaption>
+</figure>
+    <p>5 is clearly a better candidate than 1, 2, 3, or 4, but is it the best candidate? Let’s try a few more.</p>
+    <figure>
+<p><img alt="tiles_8" src="images/tiles_8.png"/></p>
+<figcaption>chance to draw 5 from a bag of n tiles: 1 &lt;= n &lt;= 8</figcaption>
+</figure>
+    <ul>
+<li>If there were 6 tiles in the bag, the chance of drawing tile 5 would be 1:6</li>
+<li>If there were 7 tiles in the bag, the chance of drawing tile 5 would be 1:7</li>
+<li>If there were 8 tiles in the bag, the chance of drawing tile 5 would be 1:8</li>
+<li>If there were [any n greater &gt; 4] tiles in the bag, the chance of drawing tile 5 would be 1:n</li>
+</ul>
+    <p>The trend here is obvious. We will never see a better candidate than 5.</p>
+    <p>So the best answer is…</p>
+    <blockquote>
+<p>When you select the <strong>n</strong><sup>th</sup> tile from a bag of tiles, the best guess for the number of tiles in the bag is <strong>n</strong>.</p>
+</blockquote>
+    <p>The percentages will change, but <strong>n</strong> will always be the most likely choice, whatever tile I show you and however many tiles <em>might</em> be in the bag.</p>
+    <h3 id="does-that-sound-wrong">Does that sound wrong?</h3>
+    <p>That’s because it usually is.</p>
+    <h3 id="right-more">Right More</h3>
+    <p><strong>n</strong> is the right answer when you have to have the right answer. If you guess <strong>n</strong> (with a maximum of 100 tiles), you’ll be exactly right around 5.2% of the time and exactly wrong the rest. If you want to be right more often, guess <strong>n</strong>.</p>
+    <h3 id="less-wrong">Less Wrong</h3>
+    <p>But how often do we have to be exactly right? And how often do we get to be exactly wrong for free?</p>
+    <p>Instead of numbered tiles, let’s imagine sequentially numbered military tanks, somewhere between 1 and 100 of them. You see one tank, number 5, and you now have to organize an opposing force with limited resources. Too little opposition is bad. Too much opposition is bad. Will you still assume there are only 5 tanks?</p>
+    <p>As far as I know, only magicians and leprechauns will ever approach you with a bag of mysterious numbered tiles, but the tank scenario actually occurred. This is known as the “German Tank Problem,” referring to Allied attempts to estimate the monthly production of German tanks based on infrequent samples of ascending serial numbers.</p>
+    <h2 id="lets-model-the-tank-scenario">Let’s Model the Tank Scenario</h2>
+    <p>We’ll model the tank scenario with our bag of tiles. Everything else remains the same, except that now, you’ll have to pay if you’re wrong, and the more wrong you are, the more you’ll have to pay. For example, if you guess 5 and the answer is 7 or 3, you’ll pay two dollars for missing by two. If the answer is 8 or 2, you’ll pay three dollars for missing by three.</p>
+    <p>This is a little more math. Starting from the chart we’ve already seen, we have to look at every combination of guess and truth.</p>
+    <p>If we guess 5:</p>
+    <ul>
+<li>There is a 6.4% chance we are correct, so the penalty would be 0.</li>
+<li>There is a 5.2% chance of 6 tiles in the bag, so a 5.2% chance penalty = 1</li>
+<li>There is a 4.6% chance of 7 tiles in the bag, so a 4.6% chance penalty = 2</li>
+<li>…</li>
+<li>There is a 0.3% chance of 100 tiles in the bag, so a 0.3% chance penalty = 95</li>
+</ul>
+    <p>Repeat that for every guess, and we end up here.</p>
+    <figure>
+<p><img alt="tiles_lose_less" src="images/tiles_lose_less.png"/></p>
+<figcaption>expected penalty having seen tile 5</figcaption>
+</figure>
+    <p>Look closely. There is a probability mini-lesson in the fact that the sure losers (1 through 4) have a better expected return than many of the possible winners.</p>
+    <p>Following the “Less Wrong” strategy, the best guess (having seen tile 5) is 21.</p>
+    <h2 id="do-you-want-to-be-right-more-or-less-wrong">Do You Want To Be Right More or Less Wrong?</h2>
+    <p>We have two strategies, “right more” and “less wrong”. Right more is right more than less wrong (5.2% for right more vs. 1.9% for less wrong), and less wrong is less wrong than right more ($16.81 for less wrong vs. $24.75 for right more).</p>
+    <p>But that’s not all you know, or need to know! Those numbers change once the random tile is revealed.</p>
+    <p>You could devise many hybrid strategies to balance right and wrong. But don’t get in a hurry. Remember that you’ll see some tiles more than others. If there is a uniform chance each bag will contain 1, 2, 3, 4, … 100 tiles:</p>
+    <blockquote>
+<p>There’s a 1 tile in every bag, a 2 tile in almost every bag, a 30 tile in most bags, etc.</p>
+</blockquote>
+    <p>If you get that far, devise a strategy for having seen two tiles. Then three. There’s more than one answer for those too.</p>
+    <p>Whether you want to be more right or less wrong, the numbers are on your side. But they’re on my side too!</p>
+    <h3 id="the-takeaway-1">The Takeaway</h3>
+    <p>Math will give you <em>the</em> answer to an equation, but it will rarely give you <em>the</em> answer to a problem. And the more math you know, the more competing answers you’ll find. Winning doesn’t always mean you’re not losing, and losing doesn’t always mean you’re wrong. Be wary of certainty, even when you have “the evidence.”</p>
+  </body>
+</html>
