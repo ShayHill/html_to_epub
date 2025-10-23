@@ -1,23 +1,22 @@
 <?xml version='1.0' encoding='utf-8'?>
 <package xmlns="http://www.idpf.org/2007/opf" unique-identifier="id" version="3.0" prefix="rendition: http://www.idpf.org/vocab/rendition/#">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">
-    <dc:creator id="creator">Shay Hill</dc:creator>
-    <meta refines="#creator" property="role" scheme="marc:relators">author</meta>
-    <meta property="dcterms:created">2025-09-12T14:46:17Z</meta>
-    <meta property="dcterms:modified">2025-10-12T14:59:26Z</meta>
-    <meta name="generator" content="html-to-epub 0.2.0"/>
-    <meta name="cover" content="cover-image"/>
     <dc:title>Make Rules Without Making Enemies</dc:title>
-    <dc:identifier id="id">f7297fc6-f9d5-5361-b5d7-43d58fa1239c</dc:identifier>
+    <dc:creator id="creator">Shay Hill</dc:creator>
+    <dc:identifier id="id">6f2b8e1c-8400-5fd6-aefa-a7678eabfec9</dc:identifier>
     <dc:language>en</dc:language>
+    <meta property="dcterms:created">2025-09-12T14:46:17Z</meta>
+    <meta property="dcterms:modified">2025-10-18T01:45:01Z</meta>
+    <meta name="generator" content="html-to-epub 0.3.0"/>
+    <meta name="cover" content="cover-image"/>
   </metadata>
   <manifest>
-    <item href="images/average-die-roll.png" id="average-die-roll" media-type="image/png"/>
-    <item href="images/chances-binom-pmd.png" id="chances-binom-pmd" media-type="image/png"/>
-    <item href="images/chances-great-chance.png" id="chances-great-chance" media-type="image/png"/>
-    <item href="images/chances-one-in-a-million.png" id="chances-one-in-a-million" media-type="image/png"/>
-    <item href="images/chances-one-in-ten-thousand.png" id="chances-one-in-ten-thousand" media-type="image/png"/>
-    <item href="images/chances-one-minus-pmd.png" id="chances-one-minus-pmd" media-type="image/png"/>
+    <item href="images/average-die-roll.png" id="average_die_roll" media-type="image/png"/>
+    <item href="images/chances-binom-pmd.png" id="chances_binom_pmd" media-type="image/png"/>
+    <item href="images/chances-great-chance.png" id="chances_great_chance" media-type="image/png"/>
+    <item href="images/chances-one-in-a-million.png" id="chances_one_in_a_million" media-type="image/png"/>
+    <item href="images/chances-one-in-ten-thousand.png" id="chances_one_in_ten_thousand" media-type="image/png"/>
+    <item href="images/chances-one-minus-pmd.png" id="chances_one_minus_pmd" media-type="image/png"/>
     <item href="images/city_die.png" id="city_die" media-type="image/png"/>
     <item href="images/coin_flips_abs.png" id="coin_flips_abs" media-type="image/png"/>
     <item href="images/coin_flips_raw.png" id="coin_flips_raw" media-type="image/png"/>
@@ -69,11 +68,9 @@
     <item href="cover.xhtml" id="cover" media-type="application/xhtml+xml"/>
   </manifest>
   <spine>
-    <itemref idref="cover" linear="no"/>
     <itemref idref="titlepage"/>
     <itemref idref="copyright"/>
     <itemref idref="dedication"/>
-    <itemref idref="nav" linear="no"/>
     <itemref idref="chapter01"/>
     <itemref idref="chapter02"/>
     <itemref idref="chapter03"/>

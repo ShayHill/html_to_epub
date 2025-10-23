@@ -128,9 +128,8 @@ def _split_chapters(root: EtreeElement) -> Iterator[EtreeElement]:
             chapter = new_chapter(elem)
             yield chapter
             chapter = etree.SubElement(chapter, "body")
-            # if elem.get("class") == "dedication":
-            #     heading = etree.SubElement(body, "h2")
-            #     heading.text = "Dedication"
+            # if elem.tag == "h1":
+            #     chapter.set(clark("epub:type"), "chapter")
         if chapter is not None:
             chapter.append(elem)
 
@@ -169,7 +168,7 @@ def reformat_endnotes(*endnotes: EtreeElement) -> EtreeElement:
       present.
 
     ```
-    <div role="doc-endnotes">
+    <div role="doc-endnotes" epub:type="footnotes">
       <div id="fn:1" epub:type="footnote">
         <p>
           <em>note 1</em>: note <a href="#fnref:1" role="doc-backlink">&#8617; back</a>
@@ -189,13 +188,17 @@ def reformat_endnotes(*endnotes: EtreeElement) -> EtreeElement:
     )
     backlinks = list(it.chain(*nested_backlinks))
 
-    # combine all endnote backreferences into one div
-    div = copy.deepcopy(endnotes[0])
-    div.clear()
+    # combine all endnotes into a single div
+    div = copy.deepcopy(endnotes[0])  # use a copy to preserve attributes
+    for x in div:
+        div.remove(x)
     div.tag = "div"
 
     for link in backlinks:
         _, grandp = _get_elem_parents(link, limit=2)
+        # convert li (or whatever the grandparent may be) to div
+        grandp.tag = "div"
+        # grandp.set("role", "doc-footnote")
         div.append(grandp)
     return div
 
@@ -228,21 +231,39 @@ def _add_required_endnote_attributes(root: EtreeElement) -> None:
     """
     for nr in root.findall(".//*[@role='doc-noteref']"):
         nr.set(clark("epub:type"), "noteref")
+        # Consolidate all link attributes (the sup id will be something like
+        # `fnref1`) into the `a` element.
+        sup = _get_elem_parents(nr, limit=1)[0]
+        nr.set("id", sup.get("id", ""))
+        del sup.attrib["id"]
+        del nr.attrib["rel"]
         if nr.text:
             nr.text = f"[{nr.text}]"  # easier to click on touchscreens
 
     for bl in root.findall(".//*[@role='doc-backlink']"):
-        bl.set(clark("epub:type"), "backlink")
         bl.text = "↩ back"  # easier to click on touchscreens
         parent, grandp = _get_elem_parents(bl, limit=2)
 
         grandp.set(clark("epub:type"), "footnote")
         grandp_id = grandp.get("id", "")
-        if bl_number := re.match(r"fn:(\d+)", grandp_id):
+        if bl_number := re.match(r"fn(\d+)", grandp_id):
             parent.text = f"{bl_number.group(1)}. {parent.text or ''}"
         else:
             msg = r"Failed to infer endnote number: 'id' does not match r'fn:(\d+)'."
             raise ValueError(msg)
+
+
+def _remove_colons_from_ids(root: EtreeElement) -> None:
+    """Remove colons from all id attributes in the element tree."""
+    for elem in root.iter():
+        id_attr = elem.get("id", "")
+        if ":" in id_attr:
+            new_id = id_attr.replace(":", "")
+            elem.set("id", new_id)
+        href_attr = elem.get("href", "")
+        if ":" in href_attr:
+            new_href = href_attr.replace(":", "")
+            elem.set("href", new_href)
 
 
 def _project_specific_kludges(root: EtreeElement) -> None:
@@ -280,19 +301,6 @@ def _project_specific_kludges(root: EtreeElement) -> None:
         dedication_h2 = etree.Element("h2", id="Dedication")
         dedication_h2.text = "Dedication"
         div.insert(0, dedication_h2)
-        
-
-
-def _print_class_names(root: EtreeElement) -> None:
-    """Print all class names in the element tree."""
-    class_names: set[str] = set()
-    for elem in root.iter():
-        class_attr = elem.get("class", "")
-        if class_attr:
-            for class_name in class_attr.split():
-                class_names.add(class_name)
-    for class_name in sorted(class_names):
-        print(class_name)
 
 
 def parse_chapters(input_html: Path) -> list[EtreeElement]:
@@ -308,7 +316,7 @@ def parse_chapters(input_html: Path) -> list[EtreeElement]:
         soup = bs4.BeautifulSoup(f, "html.parser")
     root = etree.fromstring(str(soup), etree.HTMLParser())
 
-    # _print_class_names(root)
+    _remove_colons_from_ids(root)
     _project_specific_kludges(root)
     _replace_svg_references_with_png(root)
     _ensure_unique_anchor_names_for_headings(root)
@@ -327,12 +335,16 @@ def parse_chapters(input_html: Path) -> list[EtreeElement]:
             continue
         chap_notes = copy.deepcopy(endnotes_elem)
         ref_ids = [x.get("href", "").lstrip("#") for x in refs if x.get("href")]
+        print(ref_ids)
+        ids = [x.get("id") for x in chap_notes]
+        print(ids)
         for en in (x for x in chap_notes if x.get("id") not in ref_ids):
             chap_notes.remove(en)
         body = chapter.find("body")
         if body is None:
             msg = "Chapter has no body element"
             raise ValueError(msg)
+        print(len(chap_notes))
         if len(chap_notes):
             fn_head = etree.SubElement(body, "h3", attrib={"class": "footnote_header"})
             fn_head.text = "notes"

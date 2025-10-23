@@ -67,13 +67,13 @@ class EpubWriter:
     def _get_opf_spine(self) -> EtreeElement:
         """Get the spine element for package.opf."""
         spine = etree.Element("spine")
-        _ = etree.SubElement(
-            spine, "itemref", attrib={"idref": "cover", "linear": "no"}
-        )
+        # _ = etree.SubElement(
+        #     spine, "itemref", attrib={"idref": "cover", "linear": "no"}
+        # )
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "titlepage"})
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "copyright"})
         _ = etree.SubElement(spine, "itemref", attrib={"idref": "dedication"})
-        _ = etree.SubElement(spine, "itemref", attrib={"idref": "nav", "linear": "no"})
+        # _ = etree.SubElement(spine, "itemref", attrib={"idref": "nav", "linear": "no"})
         for chapter, _ in self.book.iter_numbered_chapters():
             _ = etree.SubElement(spine, "itemref", attrib={"idref": chapter["id"]})
         return spine

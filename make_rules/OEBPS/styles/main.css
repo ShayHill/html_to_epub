@@ -1,166 +1,87 @@
 
 @font-face {
-font-family: 'Stix';
-font-weight: normal;
-font-style: normal;
-src:url(../fonts/STIXGeneral.otf);
+  font-family: 'Stix';
+  font-weight: normal;
+  font-style: normal;
+  src:url(../fonts/STIXGeneral.otf);
 }
 
 @font-face {
-font-family: 'Stix';
-font-weight: bold;
-font-style: normal;
-src:url(../fonts/STIXGeneralBol.otf);
+  font-family: 'Stix';
+  font-weight: bold;
+  font-style: normal;
+  src:url(../fonts/STIXGeneralBol.otf);
 }
 
 @font-face {
-font-family:'Stix';
-font-weight: normal;
-font-style: italic;
-src:url(../fonts/STIXGeneralItalic.otf);
+  font-family:'Stix';
+  font-weight: normal;
+  font-style: italic;
+  src:url(../fonts/STIXGeneralItalic.otf);
 }
 
 @font-face {
-font-family:'Stix';
-font-weight: bold;
-font-style: italic;
-src:url(../fonts/STIXGeneralBolIta.otf);
-} 
-
-/* img.coin-flip { */
-/*   width: 100%; */
-/* } */
-
-/* img.simple-fs { */
-/*   width: 80%; */
-/* } */
-
-/* img.formula { */
-/*   width: 90%; */
-/* } */
+  font-family:'Stix';
+  font-weight: bold;
+  font-style: italic;
+  src:url(../fonts/STIXGeneralBolIta.otf);
+}
 
 body {
-font-size: 1em;
-line-height: 1.33em;
-font-family: serif;
-word-spacing: .1em;
-font-variant-numeric: oldstyle-nums;
+  font-size: 1em;
+  line-height: 1.33em;
+  font-family: 'Stix', serif;
+  word-spacing: .1em;
+  font-variant-numeric: oldstyle-nums;
 }
 
 p {
-padding: 0;
-margin: 0;
-text-align: justify;
+  padding: 0;
+  margin: 0;
+  text-align: justify;
+  /* On my Kobo, about 1/5 of a letter is cut off on the right side of the screen
+   * at any font size. */
+  margin-right: 0.1em;
+  padding-right: 0.3em;
+  box-sizing: border-box;
 }
-
-/* header + p:first-line { */
-/* text-transform: lowercase !important; */
-/* font-variant: small-caps; */
-/* font-size: 1.1em; */
-/* } */
 
 p + p {
-text-indent: 1.33em;
+  text-indent: 1.33em;
 }
 
-.decoration-rw {
-text-align: center;
-padding-top: 1em;
-padding-bottom: 1em;
-padding-left: 0em;
-padding-right: 0em;
+/* Remove indentation for paragraphs inside list items for structures like
+ * - word\ndefinition */
+li p {
+    text-indent: 0;
+    margin-bottom: 0.5em;
 }
-
-.copyright {
-font-size: .8em;
-line-height: 1em;
-text-align: left;
-padding-top: 2em;
-}
-
-.copyright p {
-margin-bottom: 1em;
-text-indent: 0;
-}
-
-.dedication p {
-text-align: center;
-text-indent: 0;
-padding: 1em 2em 1em 2em;
-}
-
-/* .Dedication-rw { */
-/* margin-top: 3em; */
-/* } */
-
-/* .leading-line-rw { */
-/* height: 1.33em; */
-/* } */
-
-/* .fp-rw { */
-/* text-indent: 0; */
-/* } */
-
 
 h1 {
-font-size: 1.5em;
-line-height: 1.33em;
-text-align: center;
-padding-bottom: 0em;
-text-align: center;
-text-transform: uppercase;
-font-weight: normal;
-letter-spacing: 4px;
+  font-size: 1.5em;
+  line-height: 1.33em;
+  text-align: center;
+  padding-bottom: 0em;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: normal;
+  letter-spacing: .1em;
+  word-spacing: .3em;
+  /* letter-spacing: 4px; */
 }
 
 h2 {
-text-align: center;
-font-size: 1.33em;
-line-height: 1.2em;
-text-align: center;
-padding-bottom: 0em;
-text-align: center;
-text-transform: uppercase;
-font-weight: normal;
-letter-spacing: 3px;
-}
-
-.author-name {
-text-align: center;
-font-size: 1.5em;
-text-indent: 0;
-}
-
-.book-title {
-text-align: center;
-font-size: 4em;
-text-indent: 0;
-margin-top: 1em;
-margin-bottom: 1em;
-}
-
-.book-subtitle {
-text-align: center;
-font-size: 3em;
-text-indent: 0;
-}
-
-.by {
-text-align: center;
-/* font-size: 1em; */
-text-indent: 0;
-margin-top: 1em;
-margin-bottom: 1em;
-}
-
-/* .imprint-rw { */
-/* text-align: center; */
-/* } */
-
-.extract-verse-rw {
-margin-top: 1.33em;
-margin-bottom: 1.33em;
-padding-left: 20pt;
+  text-align: center;
+  font-size: 1.33em;
+  line-height: 1.2em;
+  text-align: center;
+  padding-bottom: 0em;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: normal;
+  letter-spacing: .1em;
+  word-spacing: .3em;
+  /* letter-spacing: 3px; */
 }
 
 blockquote {
@@ -175,14 +96,6 @@ blockquote p {
   text-indent: 0; /* Removes indentation */
   margin: 0.25em 0; /* Adds vertical spacing between paragraphs */
   padding: 0.2em 0; /* Optional: Adds slight padding for extra spacing */
-}
-
-.about {
-  margin-top: 1.33em;
-  margin-bottom: 1.33em;
-  border-top: 2px solid #EEE;
-  border-bottom: 2px solid #EEE;
-  padding: 6pt 0 6pt 0;
 }
 
 img {
@@ -213,6 +126,101 @@ code {
   margin: 0; /* Removes any inherited margins */
 }
 
+
+/* ----------------------------------------------------------------------------
+ * styles from input html
+---------------------------------------------------------------------------- */
+
+.about {
+  margin-top: 1.33em;
+  margin-bottom: 1.33em;
+  border-top: 2px solid #EEE;
+  border-bottom: 2px solid #EEE;
+  padding: 6pt 0 6pt 0;
+}
+
+.author-name {
+  text-align: center;
+  font-size: 1.5em;
+  text-indent: 0;
+}
+
+/* bad-block sorted just above good-block */
+
+/* bigenum omitted for e-readers */
+
+.book-subtitle {
+  text-align: center;
+  font-size: 3em;
+  text-indent: 0;
+}
+
+.book-title {
+  text-align: center;
+  font-size: 4em;
+  text-indent: 0;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+.by {
+  text-align: center;
+  text-indent: 0;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+.copyright {
+  font-size: .8em;
+  line-height: 1em;
+  text-align: left;
+  padding-top: 2em;
+}
+
+.copyright p {
+  margin-bottom: 1em;
+  text-indent: 0;
+}
+
+.dedication p {
+  text-align: center;
+  text-indent: 0;
+  padding: 1em 2em 1em 2em;
+}
+
+/* footnote omitted for e-readers */
+
+/* footnotes omitted for e-readers */
+
+div.good-block {
+  border-left-style: solid;
+  background-color: #f5f5f5;
+  margin: 0.5em 0;
+  padding: .2em 0;
+}
+
+.good-block p {
+  margin: 0.5em 1em;
+  padding: 0.2em 0;
+}
+
+div.bad-block {
+  border-left-style: dashed;
+  background-color: #f5f5f5;
+  text-indent: .2em;
+  margin: 0.5em 0;
+  padding: 0.2em 0;
+}
+
+.bad-block p, h1, h2, h3, h4, h5, h6 {
+  margin: 0.5em 1em;
+  padding: 0.2em 0;
+}
+
+/* highlight (for code blocks) omitted for e-readers */
+
+/* highlighter-rouge (for code blocks) omitted for e-readers */
+
 p.idea {
   font-style: italic;
   text-align: center;
@@ -226,36 +234,12 @@ p.idea + p {
   text-indent: 0em;
 }
 
-/* .offerings { */
-/*   margin-top: 1.33em; */
-/*   margin-bottom: 1.33em; */
-/*   padding: 6pt 0 6pt 0; */
-/* } */
+/* language-plaintext (for code blocks) omitted for e-readers */
 
-div.good-block {
-  border-left-style: solid;
-  background-color: #f5f5f5; /* Light gray background for contrast */
-  margin: 0.5em 0;
-  padding: .2em 0;
-}
-
-.good-block p {
-  margin: 0.5em 1em; /* Adds spacing around paragraphs */
-  padding: 0.2em 0; /* Optional: Adds slight padding for extra spacing */
-}
-
-/* Bad examples: Dashed border */
-div.bad-block {
-  border-left-style: dashed;
-  background-color: #f5f5f5; /* Light gray background for contrast */
-  text-indent: .2em;
-  margin: 0.5em 0;
-  padding: 0.2em 0;
-}
-
-.bad-block p, h1, h2, h3, h4, h5, h6 {
-  margin: 0.5em 1em; /* Adds spacing around paragraphs */
-  padding: 0.2em 0; /* Optional: Adds slight padding for extra spacing */
+ol.lettered-list {
+  list-style-type: upper-alpha;
+  margin-left: 1.33em;
+  padding-left: 0em;
 }
 
 p.offerings {
@@ -266,249 +250,68 @@ p.offerings {
   padding: 6pt 0 6pt 0;
 }
 
-.extract-rw {
-margin-top: 1.33em;
-margin-bottom: 1.33em;
-padding-left: 20pt;
+/* reversefootnote omitted for e-readers */
+
+/* title omitted for e-readers */
+
+div.verse {
+    margin: 2em auto;
+    /* padding: 1.5em 2em; */
+    font-family: 'Garamond', 'Times New Roman', serif;
+    font-size: 1.1em;
+    line-height: 1.6;
+    text-indent: 1.5em;
 }
 
-.extract-verse-rw p {
-text-align: left;
-text-indent: -20pt;
-margin-left: 20pt;
+/* Citation styling, if included */
+div.verse cite {
+    display: block;
+    margin-top: 1em;
+    font-style: italic;
+    font-size: 0.9em;
+    text-align: right;
+    text-indent: 0; /* No indent for citation */
 }
 
-.epigraph-rw {
-margin-top: 1.33em;
-margin-bottom: 1.33em;
-padding-left: 20pt;
-padding-right: 20pt;
-}
-
-.sc-rw {
-font-size: 75%;
-}
-.block-rw {
-margin-top: 1em;
-margin-bottom: 1em;
-margin-left: 20pt;
-margin-right: 20pt;
-}
-
-span.dropcap-rw {
-float: left;
-font-size: 2.7em;
-line-height: .87em;
-}
-
-
-.signature-rw {
-margin-left: 50%;
-text-align: left;
-text-indent: 0;
-}
-
-.AdCard-rw h4 {
-text-align: center;
-}
-
-.AdCard-rw p {
-text-align: center;
-text-indent: 0;
-}
-
-.FrontSales-rw h4, .FrontSales-rw h2 {
-text-align: center;
-}
-
-.FrontSales-rw p {
-text-indent: 0;
-}
-
-
-
-/* NAVIGATION */
-
-a {
-color: black !important;
-}
 
 #toc ol {
-list-style-type: none;
-margin: 0 0 0 1em;
-padding: 0 0 0 0;
+  list-style-type: none;
+  margin: 0 0 0 1em;
+  padding: 0 0 0 0;
 }
 
 #toc ol ol {
-list-style-type: none;
-margin: 0 0 0 0em;
-padding: 0 0 0 0;
+  list-style-type: none;
+  margin: 0 0 0 0em;
+  padding: 0 0 0 0;
 }
 
-
-
-
-
 #toc ol li {
-margin: 0 0 0 0;
-padding: 0 0 0 0;
+  margin: 0 0 0 0;
+  padding: 0 0 0 0;
+  font-color: red !important;
 }
 
 #toc ol li a {
-text-decoration: none;
-font-family: sans-serif;
-}
-
-.toc-short ol li a {
-text-decoration: none;
-font-family: sans-serif;
+  text-decoration: none;
+  font-family: sans-serif;
 }
 
 
-.toc-short ol {
-list-style-type: none;
-margin: 0 0 0 2em;
-padding: 0 0 0 0;
-}
-
-
-#guide {
-display: none;
-}
-
-
-header {
-padding: 3em 0 2em 0;
-}
-
-header a {
-text-decoration: none;
-color: black;
-}
-
-
-.center {
-text-align: center;
-text-indent: 0;
-}
-
-/* img { */
-/* max-width: 100%; */
-/* max-height: 100%; */
-/* } */
-
-
-
-.title-other-rw {
-text-align: center;
-text-indent: 0;
-margin-top: .5em;
-}
-
-.dateline-rw {
-text-align: left;
-text-indent: 0;
-margin-top: 1.33em;
-margin-bottom: 1.33em;
-}
-
-
-.frontmatter-rw h1 {
-font-size: 1.5em;
-}
-
-.backmatter-rw h1 {
-font-size: 1.5em;
-}
-   
-
-
-   .direction-rw {
-   text-align: center;
-   text-indent: 0;
-   font-style: italic;
-   margin: 1em 0 1em 0;
-   }
-
-    .source-rw {
-margin-bottom: 0em;
-text-align: right !important;
-font-variant: small-caps;
-text-transform: lowercase;
-font-size: 1.1em;
-page-break-before: avoid;
-}
-
-div.block-rw {
-border-top: 2px solid #EEE;
-border-bottom: 2px solid #EEE;
-padding: 6pt 0 6pt 0;
-}
-
-.list-simple-rw p {
-text-indent: 0;
-text-align: left;
-}
-
-.headline-rw p {
-text-indent: 0;
-text-align: center;
-padding-top: 6px;
-}
-
-div.photo {
-margin-top: 1em;
-padding-top: 2em;
-text-align: center;
-
-}
-
-div.photo p {
-text-align: center;
-padding: 6px;
-font-style: italic;
-
-
-
-}
-
-
-
-
-
-.-epub-media-overlay-active {
-    background-color: #abc;
-}
-
-
-@media all and (orientation:portrait) {
-p { font-family: serif; }
-}
-
-
-@media all and (orientation:landscape) {
-p { font-family: sans-serif; }
-
-}
-
-/* ----------------------------------------------------------------------------            
- * eBook CSS to Fix Bullet Point Font Size Issues
----------------------------------------------------------------------------- */
-
-
-ul {
-    font-size: 1em !important;
-    line-height: normal;
-}
-
-ul li {
-    font-size: inherit !important;
-}
+/* ----------------------------------------------------------------------------
+ * Fix Bullet Point Font Size Issues
+ ---------------------------------------------------------------------------- */
 
 ol {
-    font-size: 1em !important;
+  font-size: 1em !important;
 }
 
-body ul {
-    font-size: 100% !important;
+ul {
+  font-size: 1em !important;
+  line-height: normal;
 }
+
+li {
+  font-size: inherit !important;
+}
+
