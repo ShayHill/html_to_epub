@@ -265,6 +265,12 @@ def _remove_colons_from_ids(root: EtreeElement) -> None:
             new_href = href_attr.replace(":", "")
             elem.set("href", new_href)
 
+# def _switch_del_to_strikethrough(root: EtreeElement) -> None:
+#     """Switch all <del> elements to <span class="strikethrough"> elements."""
+#     for del_elem in root.findall(".//del"):
+#         del_elem.tag = "span"
+#         del_elem.set("class", "strikethrough")
+
 
 def _project_specific_kludges(root: EtreeElement) -> None:
     """Change fill colors to fill shades when discussing images."""
@@ -317,6 +323,7 @@ def parse_chapters(input_html: Path) -> list[EtreeElement]:
     root = etree.fromstring(str(soup), etree.HTMLParser())
 
     _remove_colons_from_ids(root)
+    # _switch_del_to_strikethrough(root)
     _project_specific_kludges(root)
     _replace_svg_references_with_png(root)
     _ensure_unique_anchor_names_for_headings(root)

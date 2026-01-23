@@ -126,6 +126,31 @@ code {
   margin: 0; /* Removes any inherited margins */
 }
 
+del {
+  text-decoration: line-through;
+  text-decoration-color: transparent; /* Hide default strikethrough */
+  display: inline-block;
+  position: relative;
+}
+
+del::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 47%; /* Adjust vertical position */
+  height: 0.1em; /* Adjust thickness */
+  background-color: currentColor; /* Uses the text color for the line */
+}
+
+dd p {
+  text-indent: 1.33em;
+}
+
+dd (first-child) p {
+  text-indent: 0em;
+}
+
 
 /* ----------------------------------------------------------------------------
  * styles from input html
@@ -142,6 +167,7 @@ code {
 .author-name {
   text-align: center;
   font-size: 1.5em;
+  font-weight: bold;
   text-indent: 0;
 }
 
@@ -151,17 +177,21 @@ code {
 
 .book-subtitle {
   text-align: center;
-  font-size: 3em;
+  font-size: 1.3em;
   text-indent: 0;
+  margin: 0 1em 0 1em;
+  text-transform: uppercase;
 }
 
 .book-title {
   text-align: center;
-  font-size: 4em;
+  font-size: 1.5em;
+  font-weight: bold;
   text-indent: 0;
-  margin-top: 1em;
-  margin-bottom: 1em;
+  margin: 4em 1em 1em 1em;
+  text-transform: uppercase;
 }
+
 
 .by {
   text-align: center;
