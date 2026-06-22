@@ -238,6 +238,7 @@ book = EpubBook(
     [IMAGES, CSS, FONTS],
     1400,
     1200,
+    image.png,
 )
 
 
